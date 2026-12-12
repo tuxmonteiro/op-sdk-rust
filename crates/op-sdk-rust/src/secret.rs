@@ -3,7 +3,8 @@
 use std::sync::Arc;
 
 use op_shared::types::{GeneratePasswordResponse, PasswordRecipe, ResolveAllResponse};
-use python_bridge::{Bridge, BridgeError};
+use op_shared::{Error, Result};
+use python_bridge::Bridge;
 use serde_json::json;
 
 /// Secrets operations (`client.secrets` in the Python SDK).
@@ -22,14 +23,14 @@ impl Secrets {
     /// # Errors
     ///
     /// Returns an error when the reference cannot be resolved or the core raises.
-    pub async fn resolve(&self, secret_reference: &str) -> Result<String, BridgeError> {
+    pub async fn resolve(&self, secret_reference: &str) -> Result<String> {
         let value = crate::invoke(
             &self.bridge,
             "SecretsResolve",
             json!({ "secret_reference": secret_reference }),
         )
         .await?;
-        serde_json::from_value(value).map_err(BridgeError::Json)
+        serde_json::from_value(value).map_err(Error::Json)
     }
 
     /// Resolve several secret references in one call.
@@ -38,17 +39,14 @@ impl Secrets {
     ///
     /// Returns an error when the core raises; per-reference failures are reported
     /// inside [`ResolveAllResponse`].
-    pub async fn resolve_all(
-        &self,
-        secret_references: &[String],
-    ) -> Result<ResolveAllResponse, BridgeError> {
+    pub async fn resolve_all(&self, secret_references: &[String]) -> Result<ResolveAllResponse> {
         let value = crate::invoke(
             &self.bridge,
             "SecretsResolveAll",
             json!({ "secret_references": secret_references }),
         )
         .await?;
-        serde_json::from_value(value).map_err(BridgeError::Json)
+        serde_json::from_value(value).map_err(Error::Json)
     }
 
     /// Validate a secret reference without contacting the server.
@@ -56,10 +54,7 @@ impl Secrets {
     /// # Errors
     ///
     /// Returns an error when the reference is syntactically invalid.
-    pub async fn validate_secret_reference(
-        &self,
-        secret_reference: &str,
-    ) -> Result<(), BridgeError> {
+    pub async fn validate_secret_reference(&self, secret_reference: &str) -> Result<()> {
         crate::invoke_stateless(
             &self.bridge,
             "ValidateSecretReference",
@@ -77,14 +72,14 @@ impl Secrets {
     pub async fn generate_password(
         &self,
         recipe: &PasswordRecipe,
-    ) -> Result<GeneratePasswordResponse, BridgeError> {
-        let recipe = serde_json::to_value(recipe).map_err(BridgeError::Json)?;
+    ) -> Result<GeneratePasswordResponse> {
+        let recipe = serde_json::to_value(recipe).map_err(Error::Json)?;
         let value = crate::invoke_stateless(
             &self.bridge,
             "GeneratePassword",
             json!({ "recipe": recipe }),
         )
         .await?;
-        serde_json::from_value(value).map_err(BridgeError::Json)
+        serde_json::from_value(value).map_err(Error::Json)
     }
 }

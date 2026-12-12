@@ -6,7 +6,8 @@ use op_shared::types::{
     CreateEnvironmentSecretInput, EditEnvironmentSecretInput, Environment, EnvironmentSecret,
     GetVariablesResponse,
 };
-use python_bridge::{Bridge, BridgeError};
+use op_shared::{Error, Result};
+use python_bridge::Bridge;
 use serde_json::json;
 
 /// Environments operations (`client.environments`).
@@ -25,17 +26,14 @@ impl Environments {
     /// # Errors
     ///
     /// Returns an error when the environment cannot be read.
-    pub async fn get_variables(
-        &self,
-        environment_id: &str,
-    ) -> Result<GetVariablesResponse, BridgeError> {
+    pub async fn get_variables(&self, environment_id: &str) -> Result<GetVariablesResponse> {
         let value = crate::invoke(
             &self.bridge,
             "EnvironmentsGetVariables",
             json!({ "environment_id": environment_id }),
         )
         .await?;
-        serde_json::from_value(value).map_err(BridgeError::Json)
+        serde_json::from_value(value).map_err(Error::Json)
     }
 
     /// Create an environment.
@@ -43,14 +41,14 @@ impl Environments {
     /// # Errors
     ///
     /// Returns an error when the name is invalid or rejected.
-    pub async fn create(&self, environment_name: &str) -> Result<Environment, BridgeError> {
+    pub async fn create(&self, environment_name: &str) -> Result<Environment> {
         let value = crate::invoke(
             &self.bridge,
             "EnvironmentsCreate",
             json!({ "environment_name": environment_name }),
         )
         .await?;
-        serde_json::from_value(value).map_err(BridgeError::Json)
+        serde_json::from_value(value).map_err(Error::Json)
     }
 
     /// Get an environment by name or ID.
@@ -58,14 +56,14 @@ impl Environments {
     /// # Errors
     ///
     /// Returns an error when the environment does not exist or the name is ambiguous.
-    pub async fn get(&self, environment_name_id: &str) -> Result<Environment, BridgeError> {
+    pub async fn get(&self, environment_name_id: &str) -> Result<Environment> {
         let value = crate::invoke(
             &self.bridge,
             "EnvironmentsGet",
             json!({ "environment_name_id": environment_name_id }),
         )
         .await?;
-        serde_json::from_value(value).map_err(BridgeError::Json)
+        serde_json::from_value(value).map_err(Error::Json)
     }
 
     /// List all accessible environments.
@@ -73,9 +71,9 @@ impl Environments {
     /// # Errors
     ///
     /// Returns an error when the account cannot be read.
-    pub async fn list(&self) -> Result<Vec<Environment>, BridgeError> {
+    pub async fn list(&self) -> Result<Vec<Environment>> {
         let value = crate::invoke(&self.bridge, "EnvironmentsList", json!({})).await?;
-        serde_json::from_value(value).map_err(BridgeError::Json)
+        serde_json::from_value(value).map_err(Error::Json)
     }
 
     /// Rename an environment.
@@ -83,18 +81,14 @@ impl Environments {
     /// # Errors
     ///
     /// Returns an error when the environment cannot be updated.
-    pub async fn edit(
-        &self,
-        environment_name_id: &str,
-        name: &str,
-    ) -> Result<Environment, BridgeError> {
+    pub async fn edit(&self, environment_name_id: &str, name: &str) -> Result<Environment> {
         let value = crate::invoke(
             &self.bridge,
             "EnvironmentsEdit",
             json!({ "environment_name_id": environment_name_id, "name": name }),
         )
         .await?;
-        serde_json::from_value(value).map_err(BridgeError::Json)
+        serde_json::from_value(value).map_err(Error::Json)
     }
 
     /// Delete an environment.
@@ -102,7 +96,7 @@ impl Environments {
     /// # Errors
     ///
     /// Returns an error when the environment cannot be deleted.
-    pub async fn delete(&self, environment_name_id: &str) -> Result<(), BridgeError> {
+    pub async fn delete(&self, environment_name_id: &str) -> Result<()> {
         crate::invoke(
             &self.bridge,
             "EnvironmentsDelete",
@@ -122,7 +116,7 @@ impl Environments {
         environment_name_id: &str,
         secret_name: &str,
         reveal: bool,
-    ) -> Result<EnvironmentSecret, BridgeError> {
+    ) -> Result<EnvironmentSecret> {
         let value = crate::invoke(
             &self.bridge,
             "EnvironmentsGetSecret",
@@ -133,7 +127,7 @@ impl Environments {
             }),
         )
         .await?;
-        serde_json::from_value(value).map_err(BridgeError::Json)
+        serde_json::from_value(value).map_err(Error::Json)
     }
 
     /// List an environment's secrets.
@@ -145,14 +139,14 @@ impl Environments {
         &self,
         environment_name_id: &str,
         reveal: bool,
-    ) -> Result<Vec<EnvironmentSecret>, BridgeError> {
+    ) -> Result<Vec<EnvironmentSecret>> {
         let value = crate::invoke(
             &self.bridge,
             "EnvironmentsListSecrets",
             json!({ "environment_name_id": environment_name_id, "reveal": reveal }),
         )
         .await?;
-        serde_json::from_value(value).map_err(BridgeError::Json)
+        serde_json::from_value(value).map_err(Error::Json)
     }
 
     /// Create a secret in an environment.
@@ -164,15 +158,15 @@ impl Environments {
         &self,
         environment_name_id: &str,
         input: &CreateEnvironmentSecretInput,
-    ) -> Result<EnvironmentSecret, BridgeError> {
-        let input = serde_json::to_value(input).map_err(BridgeError::Json)?;
+    ) -> Result<EnvironmentSecret> {
+        let input = serde_json::to_value(input).map_err(Error::Json)?;
         let value = crate::invoke(
             &self.bridge,
             "EnvironmentsCreateSecret",
             json!({ "environment_name_id": environment_name_id, "input": input }),
         )
         .await?;
-        serde_json::from_value(value).map_err(BridgeError::Json)
+        serde_json::from_value(value).map_err(Error::Json)
     }
 
     /// Edit a secret in an environment.
@@ -185,8 +179,8 @@ impl Environments {
         environment_name_id: &str,
         secret_name: &str,
         input: &EditEnvironmentSecretInput,
-    ) -> Result<EnvironmentSecret, BridgeError> {
-        let input = serde_json::to_value(input).map_err(BridgeError::Json)?;
+    ) -> Result<EnvironmentSecret> {
+        let input = serde_json::to_value(input).map_err(Error::Json)?;
         let value = crate::invoke(
             &self.bridge,
             "EnvironmentsEditSecret",
@@ -197,7 +191,7 @@ impl Environments {
             }),
         )
         .await?;
-        serde_json::from_value(value).map_err(BridgeError::Json)
+        serde_json::from_value(value).map_err(Error::Json)
     }
 
     /// Delete a secret from an environment.
@@ -205,11 +199,7 @@ impl Environments {
     /// # Errors
     ///
     /// Returns an error when the secret cannot be deleted.
-    pub async fn delete_secret(
-        &self,
-        environment_name_id: &str,
-        secret_name: &str,
-    ) -> Result<(), BridgeError> {
+    pub async fn delete_secret(&self, environment_name_id: &str, secret_name: &str) -> Result<()> {
         crate::invoke(
             &self.bridge,
             "EnvironmentsDeleteSecret",

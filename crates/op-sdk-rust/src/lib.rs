@@ -17,4 +17,3 @@ pub const DEFAULT_INTEGRATION_VERSION: &str = python_bridge::DEFAULT_INTEGRATION
 pub use client::{Auth, Client, ClientBuilder};
 pub use op_shared as types;
 pub use op_shared::{Error, Result};
-pub use python_bridge::BridgeError;

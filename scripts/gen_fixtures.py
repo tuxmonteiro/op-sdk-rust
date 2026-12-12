@@ -2,7 +2,7 @@
 """Generate JSON fixtures from the vendored 1Password Python SDK's pydantic types.
 
 For every pydantic model in `onepassword.types`, synthesize an instance and
-serialize it with `model_dump_json(by_alias=True)` — the exact wire shape the core
+serialize it with `model_dump_json(by_alias=True)` - the exact wire shape the core
 produces and Python parses. Rust tests deserialize these and re-serialize them,
 proving the serde model matches the Python SDK.
 

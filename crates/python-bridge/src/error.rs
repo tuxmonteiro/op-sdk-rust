@@ -47,3 +47,27 @@ pub enum BridgeError {
 
 /// Alias used by the bridge internals.
 pub type Result<T> = std::result::Result<T, BridgeError>;
+
+impl From<BridgeError> for op_shared::Error {
+    fn from(err: BridgeError) -> Self {
+        match err {
+            BridgeError::Sdk { kind, message } => match kind.as_str() {
+                "DesktopSessionExpired" | "DesktopSessionExpiredException" => {
+                    op_shared::Error::DesktopSessionExpired { message }
+                }
+                "RateLimitExceeded" | "RateLimitExceededException" => {
+                    op_shared::Error::RateLimitExceeded { message }
+                }
+                "AuthExpired" | "AuthExpiredException" => op_shared::Error::AuthExpired { message },
+                _ => op_shared::Error::Sdk { message },
+            },
+            BridgeError::MessageTooLarge { limit, actual } => {
+                op_shared::Error::MessageTooLarge { limit, actual }
+            }
+            BridgeError::Json(err) => op_shared::Error::Json(err),
+            other => op_shared::Error::Python {
+                message: other.to_string(),
+            },
+        }
+    }
+}

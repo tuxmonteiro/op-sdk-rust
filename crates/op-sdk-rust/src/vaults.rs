@@ -6,7 +6,8 @@ use op_shared::types::{
     GroupAccess, Vault, VaultCreateParams, VaultGetParams, VaultListParams, VaultOverview,
     VaultUpdateParams,
 };
-use python_bridge::{Bridge, BridgeError};
+use op_shared::{Error, Result};
+use python_bridge::Bridge;
 use serde_json::json;
 
 /// Vaults operations (`client.vaults`).
@@ -25,11 +26,11 @@ impl Vaults {
     /// # Errors
     ///
     /// Returns an error when the vault is rejected.
-    pub async fn create(&self, params: &VaultCreateParams) -> Result<Vault, BridgeError> {
-        let params = serde_json::to_value(params).map_err(BridgeError::Json)?;
+    pub async fn create(&self, params: &VaultCreateParams) -> Result<Vault> {
+        let params = serde_json::to_value(params).map_err(Error::Json)?;
         let value =
             crate::invoke(&self.bridge, "VaultsCreate", json!({ "params": params })).await?;
-        serde_json::from_value(value).map_err(BridgeError::Json)
+        serde_json::from_value(value).map_err(Error::Json)
     }
 
     /// List vaults, optionally filtered.
@@ -37,16 +38,13 @@ impl Vaults {
     /// # Errors
     ///
     /// Returns an error when the account cannot be read.
-    pub async fn list(
-        &self,
-        params: Option<&VaultListParams>,
-    ) -> Result<Vec<VaultOverview>, BridgeError> {
+    pub async fn list(&self, params: Option<&VaultListParams>) -> Result<Vec<VaultOverview>> {
         let params = match params {
-            Some(params) => serde_json::to_value(params).map_err(BridgeError::Json)?,
+            Some(params) => serde_json::to_value(params).map_err(Error::Json)?,
             None => serde_json::Value::Null,
         };
         let value = crate::invoke(&self.bridge, "VaultsList", json!({ "params": params })).await?;
-        serde_json::from_value(value).map_err(BridgeError::Json)
+        serde_json::from_value(value).map_err(Error::Json)
     }
 
     /// Get a vault's overview row.
@@ -54,14 +52,14 @@ impl Vaults {
     /// # Errors
     ///
     /// Returns an error when the vault cannot be read.
-    pub async fn get_overview(&self, vault_id: &str) -> Result<VaultOverview, BridgeError> {
+    pub async fn get_overview(&self, vault_id: &str) -> Result<VaultOverview> {
         let value = crate::invoke(
             &self.bridge,
             "VaultsGetOverview",
             json!({ "vault_id": vault_id }),
         )
         .await?;
-        serde_json::from_value(value).map_err(BridgeError::Json)
+        serde_json::from_value(value).map_err(Error::Json)
     }
 
     /// Get a vault with the requested detail.
@@ -69,15 +67,15 @@ impl Vaults {
     /// # Errors
     ///
     /// Returns an error when the vault cannot be read.
-    pub async fn get(&self, vault_id: &str, params: &VaultGetParams) -> Result<Vault, BridgeError> {
-        let params = serde_json::to_value(params).map_err(BridgeError::Json)?;
+    pub async fn get(&self, vault_id: &str, params: &VaultGetParams) -> Result<Vault> {
+        let params = serde_json::to_value(params).map_err(Error::Json)?;
         let value = crate::invoke(
             &self.bridge,
             "VaultsGet",
             json!({ "vault_id": vault_id, "vault_params": params }),
         )
         .await?;
-        serde_json::from_value(value).map_err(BridgeError::Json)
+        serde_json::from_value(value).map_err(Error::Json)
     }
 
     /// Update a vault's metadata.
@@ -85,19 +83,15 @@ impl Vaults {
     /// # Errors
     ///
     /// Returns an error when the update is rejected.
-    pub async fn update(
-        &self,
-        vault_id: &str,
-        params: &VaultUpdateParams,
-    ) -> Result<Vault, BridgeError> {
-        let params = serde_json::to_value(params).map_err(BridgeError::Json)?;
+    pub async fn update(&self, vault_id: &str, params: &VaultUpdateParams) -> Result<Vault> {
+        let params = serde_json::to_value(params).map_err(Error::Json)?;
         let value = crate::invoke(
             &self.bridge,
             "VaultsUpdate",
             json!({ "vault_id": vault_id, "params": params }),
         )
         .await?;
-        serde_json::from_value(value).map_err(BridgeError::Json)
+        serde_json::from_value(value).map_err(Error::Json)
     }
 
     /// Delete a vault.
@@ -105,7 +99,7 @@ impl Vaults {
     /// # Errors
     ///
     /// Returns an error when the vault cannot be deleted.
-    pub async fn delete(&self, vault_id: &str) -> Result<(), BridgeError> {
+    pub async fn delete(&self, vault_id: &str) -> Result<()> {
         crate::invoke(
             &self.bridge,
             "VaultsDelete",
@@ -124,8 +118,8 @@ impl Vaults {
         &self,
         vault_id: &str,
         group_permissions_list: &[GroupAccess],
-    ) -> Result<serde_json::Value, BridgeError> {
-        let list = serde_json::to_value(group_permissions_list).map_err(BridgeError::Json)?;
+    ) -> Result<serde_json::Value> {
+        let list = serde_json::to_value(group_permissions_list).map_err(Error::Json)?;
         crate::invoke(
             &self.bridge,
             "VaultsGrantGroupPermissions",
@@ -143,8 +137,8 @@ impl Vaults {
         &self,
         vault_id: &str,
         group_permissions_list: &[GroupAccess],
-    ) -> Result<serde_json::Value, BridgeError> {
-        let list = serde_json::to_value(group_permissions_list).map_err(BridgeError::Json)?;
+    ) -> Result<serde_json::Value> {
+        let list = serde_json::to_value(group_permissions_list).map_err(Error::Json)?;
         crate::invoke(
             &self.bridge,
             "VaultsUpdateGroupPermissions",
@@ -158,11 +152,7 @@ impl Vaults {
     /// # Errors
     ///
     /// Returns an error when the revoke is rejected.
-    pub async fn revoke_group_permissions(
-        &self,
-        vault_id: &str,
-        group_id: &str,
-    ) -> Result<(), BridgeError> {
+    pub async fn revoke_group_permissions(&self, vault_id: &str, group_id: &str) -> Result<()> {
         crate::invoke(
             &self.bridge,
             "VaultsRevokeGroupPermissions",

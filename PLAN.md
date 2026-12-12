@@ -4,9 +4,9 @@
 
 Delivered:
 
-- `scripts/dump_python_surface.py` → 41-operation manifest (`tests/parity/manifest.json`).
-- `scripts/gen_fixtures.py` → 80 wire fixtures (`crates/op-sdk-rust/tests/fixtures/types.json`).
-- `scripts/gen_rust_types.py` → generated serde model for all 81 pydantic models,
+- `scripts/dump_python_surface.py` -> 41-operation manifest (`tests/parity/manifest.json`).
+- `scripts/gen_fixtures.py` -> 80 wire fixtures (`crates/op-sdk-rust/tests/fixtures/types.json`).
+- `scripts/gen_rust_types.py` -> generated serde model for all 81 pydantic models,
   20 enums and 6 tagged unions (`crates/op-shared/src/types.rs`).
 - `crates/python-bridge`: interpreter thread, asyncio loop, both transports, typed
   error mapping, 50 MiB guard.
@@ -98,13 +98,13 @@ pub enum Error {
 }
 ```
 
-`InnerClient` also auto-retries once on desktop session expiry (re-init with stored config) —
+`InnerClient` also auto-retries once on desktop session expiry (re-init with stored config)  - 
 replicate that in the bridge.
 
 ### D5. Packaging and native libraries (decided)
 
 The vendored tree is 129 MB; crates.io caps a crate at 10 MB, and the native uniffi libs are
-~52–78 MB per architecture. Decision: the published crate does **not** embed native libs or
+~52-78 MB per architecture. Decision: the published crate does **not** embed native libs or
 Python source. Python (`>=3.9`), `pydantic>=2.5`, and the SDK sources are runtime
 prerequisites. Resolution order at runtime:
 
@@ -139,11 +139,11 @@ tests/integration/             # live-account tests
 ```
 
 Each API crate: `domain/` (types + operation names), `application/` (use cases), no
-`infrastructure/` of its own — the transport is injected from `python-bridge`.
+`infrastructure/` of its own - the transport is injected from `python-bridge`.
 
 ## Phases
 
-### Phase 0 — Fixtures and ground truth (no Rust yet)
+### Phase 0 - Fixtures and ground truth (no Rust yet)
 
 - [ ] Write `scripts/dump_python_surface.py`: walk the vendored modules, emit a JSON manifest of
       every public method and its invocation name/parameter keys (`ItemsCreate`, ...).
@@ -155,7 +155,7 @@ Each API crate: `domain/` (types + operation names), `application/` (use cases),
 
 Acceptance: manifest lists 41 operations; fixtures cover every class in `types.py`.
 
-### Phase 1 — Workspace skeleton
+### Phase 1 - Workspace skeleton
 
 - [ ] `cargo new --lib` each crate; workspace manifest; shared `Error`/`Result`.
 - [ ] `Client::authenticate` signature draft: service-account token or `DesktopAuth`.
@@ -163,7 +163,7 @@ Acceptance: manifest lists 41 operations; fixtures cover every class in `types.p
 
 Acceptance: `cargo test` runs with empty crates; gate passes.
 
-### Phase 2 — Python bridge (the hard part)
+### Phase 2 - Python bridge (the hard part)
 
 - [ ] Embedded interpreter bootstrap: `pyo3::prepare_freethreaded_python`, prepend SDK `src`
       to `sys.path`, `import onepassword`; surface a clear error when pydantic is missing.
@@ -179,7 +179,7 @@ Acceptance: `cargo test` runs with empty crates; gate passes.
 Acceptance: authenticate against a test service account; `secrets.resolve` on
 `op://.../password` returns a value; invalid token maps to `AuthExpired`/`Python`, not a panic.
 
-### Phase 3 — Type model from `types.py`
+### Phase 3 - Type model from `types.py`
 
 - [ ] Port all 100 classes: models (`Item`, `Vault`, `Environment`, `Group`, param structs,
       responses), string enums, and the 6 tagged unions (`ItemFieldDetails`, `ValidRecipient`,
@@ -191,7 +191,7 @@ Acceptance: authenticate against a test service account; `secrets.resolve` on
 
 Acceptance: fixture round-trip suite passes for all classes; no `unwrap` on untrusted JSON.
 
-### Phase 4 — Sub-client parity
+### Phase 4 - Sub-client parity
 
 Port operation groups in dependency order:
 
@@ -207,7 +207,7 @@ Port operation groups in dependency order:
 Acceptance: every operation in the Phase 0 manifest has a Rust method and a registered
 `invoke` name.
 
-### Phase 5 — Parity gate
+### Phase 5 - Parity gate
 
 - [ ] `tests/parity`: parse the manifest and a Rust-side operation registry; fail when an
       operation is unbound or an invocation name drifts.
@@ -215,14 +215,14 @@ Acceptance: every operation in the Phase 0 manifest has a Rust method and a regi
 
 Acceptance: adding a new Python method without a Rust binding fails the gate.
 
-### Phase 6 — Testing and distribution
+### Phase 6 - Testing and distribution
 
 - [ ] Integration tests mirroring `test_client.py`: valid/invalid resolve, auth failures,
       lifecycle; gated on `OP_SERVICE_ACCOUNT_TOKEN`.
 - [ ] Desktop-transport test, gated on app availability.
 - [ ] Example program mirroring `example/example.py` (without tokens in output).
-- [ ] Resolve D5; decide publishable scope, docs, and CI matrix (linux/macos/windows ×
-      rust stable; python 3.10–3.13).
+- [ ] Resolve D5; decide publishable scope, docs, and CI matrix (linux/macos/windows x
+      rust stable; python 3.10-3.13).
 
 Acceptance: CI green across the matrix; release notes state the runtime prerequisites.
 

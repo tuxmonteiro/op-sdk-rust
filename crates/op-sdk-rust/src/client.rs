@@ -2,7 +2,8 @@
 
 use std::sync::Arc;
 
-use python_bridge::{Auth as BridgeAuth, Bridge, BridgeConfig, BridgeError};
+use op_shared::{Error, Result};
+use python_bridge::{Auth as BridgeAuth, Bridge, BridgeConfig};
 use serde_json::Value;
 
 use crate::environments::Environments;
@@ -57,8 +58,8 @@ impl ClientBuilder {
     ///
     /// Returns an error when authentication is missing, the interpreter fails to
     /// start, or the core rejects the credentials.
-    pub async fn build(self) -> Result<Client, BridgeError> {
-        let auth = self.auth.ok_or_else(|| BridgeError::Python {
+    pub async fn build(self) -> Result<Client> {
+        let auth = self.auth.ok_or_else(|| Error::Python {
             message: "no authentication method set; call ClientBuilder::auth".into(),
         })?;
         let bridge = Arc::new(Bridge::new(self.bridge_config)?);
@@ -135,11 +136,7 @@ impl Client {
 }
 
 /// Shared invocation helper used by every sub-client.
-pub(crate) async fn invoke(
-    bridge: &Bridge,
-    operation: &str,
-    parameters: Value,
-) -> Result<Value, BridgeError> {
+pub(crate) async fn invoke(bridge: &Bridge, operation: &str, parameters: Value) -> Result<Value> {
     let result = bridge
         .invoke(python_bridge::Operation::new(operation, parameters))
         .await?;
@@ -151,13 +148,13 @@ pub(crate) async fn invoke_stateless(
     bridge: &Bridge,
     operation: &str,
     parameters: Value,
-) -> Result<Value, BridgeError> {
+) -> Result<Value> {
     let result = bridge
         .invoke(python_bridge::Operation::stateless(operation, parameters))
         .await?;
     parse_result(result)
 }
 
-fn parse_result(result: python_bridge::OperationResult) -> Result<Value, BridgeError> {
-    serde_json::from_str(&result.json).map_err(BridgeError::Json)
+fn parse_result(result: python_bridge::OperationResult) -> Result<Value> {
+    serde_json::from_str(&result.json).map_err(Error::Json)
 }
