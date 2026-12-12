@@ -1,0 +1,16 @@
+[package]
+name = "python-bridge"
+description = "Embedded-CPython bridge to the vendored 1Password Python SDK"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+op-shared = { path = "../op-shared" }
+pyo3.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true

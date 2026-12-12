@@ -1,0 +1,19 @@
+[package]
+name = "op-sdk-rust"
+description = "Rust SDK for 1Password, wrapping the official Python SDK through PyO3"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+op-shared = { path = "../op-shared" }
+python-bridge = { path = "../python-bridge" }
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["rt-multi-thread", "macros", "sync", "time"] }

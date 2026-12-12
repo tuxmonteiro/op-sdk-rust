@@ -1,0 +1,525 @@
+{
+  "sdk_version": "0.5.0",
+  "operations": [
+    {
+      "module": "environments",
+      "class": "Environments",
+      "client": "environments",
+      "method": "create",
+      "async": true,
+      "invocation": "EnvironmentsCreate",
+      "parameters": [
+        "environment_name"
+      ],
+      "staticmethod": false
+    },
+    {
+      "module": "environments",
+      "class": "Environments",
+      "client": "environments",
+      "method": "create_secret",
+      "async": true,
+      "invocation": "EnvironmentsCreateSecret",
+      "parameters": [
+        "environment_name_id",
+        "input"
+      ],
+      "staticmethod": false
+    },
+    {
+      "module": "environments",
+      "class": "Environments",
+      "client": "environments",
+      "method": "delete",
+      "async": true,
+      "invocation": "EnvironmentsDelete",
+      "parameters": [
+        "environment_name_id"
+      ],
+      "staticmethod": false
+    },
+    {
+      "module": "environments",
+      "class": "Environments",
+      "client": "environments",
+      "method": "delete_secret",
+      "async": true,
+      "invocation": "EnvironmentsDeleteSecret",
+      "parameters": [
+        "environment_name_id",
+        "secret_name"
+      ],
+      "staticmethod": false
+    },
+    {
+      "module": "environments",
+      "class": "Environments",
+      "client": "environments",
+      "method": "edit",
+      "async": true,
+      "invocation": "EnvironmentsEdit",
+      "parameters": [
+        "environment_name_id",
+        "name"
+      ],
+      "staticmethod": false
+    },
+    {
+      "module": "environments",
+      "class": "Environments",
+      "client": "environments",
+      "method": "edit_secret",
+      "async": true,
+      "invocation": "EnvironmentsEditSecret",
+      "parameters": [
+        "environment_name_id",
+        "secret_name",
+        "input"
+      ],
+      "staticmethod": false
+    },
+    {
+      "module": "environments",
+      "class": "Environments",
+      "client": "environments",
+      "method": "get",
+      "async": true,
+      "invocation": "EnvironmentsGet",
+      "parameters": [
+        "environment_name_id"
+      ],
+      "staticmethod": false
+    },
+    {
+      "module": "environments",
+      "class": "Environments",
+      "client": "environments",
+      "method": "get_secret",
+      "async": true,
+      "invocation": "EnvironmentsGetSecret",
+      "parameters": [
+        "environment_name_id",
+        "secret_name",
+        "reveal"
+      ],
+      "staticmethod": false
+    },
+    {
+      "module": "environments",
+      "class": "Environments",
+      "client": "environments",
+      "method": "get_variables",
+      "async": true,
+      "invocation": "EnvironmentsGetVariables",
+      "parameters": [
+        "environment_id"
+      ],
+      "staticmethod": false
+    },
+    {
+      "module": "environments",
+      "class": "Environments",
+      "client": "environments",
+      "method": "list",
+      "async": true,
+      "invocation": "EnvironmentsList",
+      "parameters": [],
+      "staticmethod": false
+    },
+    {
+      "module": "environments",
+      "class": "Environments",
+      "client": "environments",
+      "method": "list_secrets",
+      "async": true,
+      "invocation": "EnvironmentsListSecrets",
+      "parameters": [
+        "environment_name_id",
+        "reveal"
+      ],
+      "staticmethod": false
+    },
+    {
+      "module": "groups",
+      "class": "Groups",
+      "client": "groups",
+      "method": "get",
+      "async": true,
+      "invocation": "GroupsGet",
+      "parameters": [
+        "group_id",
+        "group_params"
+      ],
+      "staticmethod": false
+    },
+    {
+      "module": "items",
+      "class": "Items",
+      "client": "items",
+      "method": "archive",
+      "async": true,
+      "invocation": "ItemsArchive",
+      "parameters": [
+        "vault_id",
+        "item_id"
+      ],
+      "staticmethod": false
+    },
+    {
+      "module": "items",
+      "class": "Items",
+      "client": "items",
+      "method": "create",
+      "async": true,
+      "invocation": "ItemsCreate",
+      "parameters": [
+        "params"
+      ],
+      "staticmethod": false
+    },
+    {
+      "module": "items",
+      "class": "Items",
+      "client": "items",
+      "method": "create_all",
+      "async": true,
+      "invocation": "ItemsCreateAll",
+      "parameters": [
+        "vault_id",
+        "params"
+      ],
+      "staticmethod": false
+    },
+    {
+      "module": "items",
+      "class": "Items",
+      "client": "items",
+      "method": "delete",
+      "async": true,
+      "invocation": "ItemsDelete",
+      "parameters": [
+        "vault_id",
+        "item_id"
+      ],
+      "staticmethod": false
+    },
+    {
+      "module": "items",
+      "class": "Items",
+      "client": "items",
+      "method": "delete_all",
+      "async": true,
+      "invocation": "ItemsDeleteAll",
+      "parameters": [
+        "vault_id",
+        "item_ids"
+      ],
+      "staticmethod": false
+    },
+    {
+      "module": "items",
+      "class": "Items",
+      "client": "items",
+      "method": "get",
+      "async": true,
+      "invocation": "ItemsGet",
+      "parameters": [
+        "vault_id",
+        "item_id"
+      ],
+      "staticmethod": false
+    },
+    {
+      "module": "items",
+      "class": "Items",
+      "client": "items",
+      "method": "get_all",
+      "async": true,
+      "invocation": "ItemsGetAll",
+      "parameters": [
+        "vault_id",
+        "item_ids"
+      ],
+      "staticmethod": false
+    },
+    {
+      "module": "items",
+      "class": "Items",
+      "client": "items",
+      "method": "list",
+      "async": true,
+      "invocation": "ItemsList",
+      "parameters": [
+        "vault_id",
+        "filters"
+      ],
+      "staticmethod": false
+    },
+    {
+      "module": "items",
+      "class": "Items",
+      "client": "items",
+      "method": "put",
+      "async": true,
+      "invocation": "ItemsPut",
+      "parameters": [
+        "item"
+      ],
+      "staticmethod": false
+    },
+    {
+      "module": "items_files",
+      "class": "ItemsFiles",
+      "client": "items.files",
+      "method": "attach",
+      "async": true,
+      "invocation": "ItemsFilesAttach",
+      "parameters": [
+        "item",
+        "file_params"
+      ],
+      "staticmethod": false
+    },
+    {
+      "module": "items_files",
+      "class": "ItemsFiles",
+      "client": "items.files",
+      "method": "delete",
+      "async": true,
+      "invocation": "ItemsFilesDelete",
+      "parameters": [
+        "item",
+        "section_id",
+        "field_id"
+      ],
+      "staticmethod": false
+    },
+    {
+      "module": "items_files",
+      "class": "ItemsFiles",
+      "client": "items.files",
+      "method": "read",
+      "async": true,
+      "invocation": "ItemsFilesRead",
+      "parameters": [
+        "vault_id",
+        "item_id",
+        "attr"
+      ],
+      "staticmethod": false
+    },
+    {
+      "module": "items_files",
+      "class": "ItemsFiles",
+      "client": "items.files",
+      "method": "replace_document",
+      "async": true,
+      "invocation": "ItemsFilesReplaceDocument",
+      "parameters": [
+        "item",
+        "doc_params"
+      ],
+      "staticmethod": false
+    },
+    {
+      "module": "items_shares",
+      "class": "ItemsShares",
+      "client": "items.shares",
+      "method": "create",
+      "async": true,
+      "invocation": "ItemsSharesCreate",
+      "parameters": [
+        "item",
+        "policy",
+        "params"
+      ],
+      "staticmethod": false
+    },
+    {
+      "module": "items_shares",
+      "class": "ItemsShares",
+      "client": "items.shares",
+      "method": "get_account_policy",
+      "async": true,
+      "invocation": "ItemsSharesGetAccountPolicy",
+      "parameters": [
+        "vault_id",
+        "item_id"
+      ],
+      "staticmethod": false
+    },
+    {
+      "module": "items_shares",
+      "class": "ItemsShares",
+      "client": "items.shares",
+      "method": "validate_recipients",
+      "async": true,
+      "invocation": "ItemsSharesValidateRecipients",
+      "parameters": [
+        "policy",
+        "recipients"
+      ],
+      "staticmethod": false
+    },
+    {
+      "module": "secrets",
+      "class": "Secrets",
+      "client": "secrets",
+      "method": "generate_password",
+      "async": false,
+      "invocation": "GeneratePassword",
+      "parameters": [
+        "recipe"
+      ],
+      "staticmethod": true
+    },
+    {
+      "module": "secrets",
+      "class": "Secrets",
+      "client": "secrets",
+      "method": "resolve",
+      "async": true,
+      "invocation": "SecretsResolve",
+      "parameters": [
+        "secret_reference"
+      ],
+      "staticmethod": false
+    },
+    {
+      "module": "secrets",
+      "class": "Secrets",
+      "client": "secrets",
+      "method": "resolve_all",
+      "async": true,
+      "invocation": "SecretsResolveAll",
+      "parameters": [
+        "secret_references"
+      ],
+      "staticmethod": false
+    },
+    {
+      "module": "secrets",
+      "class": "Secrets",
+      "client": "secrets",
+      "method": "validate_secret_reference",
+      "async": false,
+      "invocation": "ValidateSecretReference",
+      "parameters": [
+        "secret_reference"
+      ],
+      "staticmethod": true
+    },
+    {
+      "module": "vaults",
+      "class": "Vaults",
+      "client": "vaults",
+      "method": "create",
+      "async": true,
+      "invocation": "VaultsCreate",
+      "parameters": [
+        "params"
+      ],
+      "staticmethod": false
+    },
+    {
+      "module": "vaults",
+      "class": "Vaults",
+      "client": "vaults",
+      "method": "delete",
+      "async": true,
+      "invocation": "VaultsDelete",
+      "parameters": [
+        "vault_id"
+      ],
+      "staticmethod": false
+    },
+    {
+      "module": "vaults",
+      "class": "Vaults",
+      "client": "vaults",
+      "method": "get",
+      "async": true,
+      "invocation": "VaultsGet",
+      "parameters": [
+        "vault_id",
+        "vault_params"
+      ],
+      "staticmethod": false
+    },
+    {
+      "module": "vaults",
+      "class": "Vaults",
+      "client": "vaults",
+      "method": "get_overview",
+      "async": true,
+      "invocation": "VaultsGetOverview",
+      "parameters": [
+        "vault_id"
+      ],
+      "staticmethod": false
+    },
+    {
+      "module": "vaults",
+      "class": "Vaults",
+      "client": "vaults",
+      "method": "grant_group_permissions",
+      "async": true,
+      "invocation": "VaultsGrantGroupPermissions",
+      "parameters": [
+        "vault_id",
+        "group_permissions_list"
+      ],
+      "staticmethod": false
+    },
+    {
+      "module": "vaults",
+      "class": "Vaults",
+      "client": "vaults",
+      "method": "list",
+      "async": true,
+      "invocation": "VaultsList",
+      "parameters": [
+        "params"
+      ],
+      "staticmethod": false
+    },
+    {
+      "module": "vaults",
+      "class": "Vaults",
+      "client": "vaults",
+      "method": "revoke_group_permissions",
+      "async": true,
+      "invocation": "VaultsRevokeGroupPermissions",
+      "parameters": [
+        "vault_id",
+        "group_id"
+      ],
+      "staticmethod": false
+    },
+    {
+      "module": "vaults",
+      "class": "Vaults",
+      "client": "vaults",
+      "method": "update",
+      "async": true,
+      "invocation": "VaultsUpdate",
+      "parameters": [
+        "vault_id",
+        "params"
+      ],
+      "staticmethod": false
+    },
+    {
+      "module": "vaults",
+      "class": "Vaults",
+      "client": "vaults",
+      "method": "update_group_permissions",
+      "async": true,
+      "invocation": "VaultsUpdateGroupPermissions",
+      "parameters": [
+        "group_permissions_list"
+      ],
+      "staticmethod": false
+    }
+  ]
+}

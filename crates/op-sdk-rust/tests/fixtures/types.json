@@ -1,0 +1,713 @@
+{
+  "AddressFieldDetails": {
+    "city": "sample",
+    "country": "sample",
+    "state": "sample",
+    "street": "sample",
+    "zip": "sample"
+  },
+  "CreateEnvironmentSecretInput": {
+    "concealed": true,
+    "name": "sample",
+    "value": "sample"
+  },
+  "DocumentCreateParams": {
+    "content": [
+      1,
+      2,
+      3
+    ],
+    "name": "sample"
+  },
+  "EditEnvironmentSecretInput": {
+    "concealed": true,
+    "name": "sample",
+    "value": "sample"
+  },
+  "Environment": {
+    "contentVersion": 1,
+    "createdAt": "2026-12-01T16:15:12.123456Z",
+    "id": "sample",
+    "name": "sample",
+    "updatedAt": "2026-12-01T16:15:12.123456Z"
+  },
+  "EnvironmentSecret": {
+    "concealed": true,
+    "name": "sample",
+    "value": "sample"
+  },
+  "EnvironmentVariable": {
+    "masked": true,
+    "name": "sample",
+    "value": "sample"
+  },
+  "FileAttributes": {
+    "id": "sample",
+    "name": "sample",
+    "size": 1
+  },
+  "FileCreateParams": {
+    "content": [
+      1,
+      2,
+      3
+    ],
+    "fieldId": "sample",
+    "name": "sample",
+    "sectionId": "sample"
+  },
+  "GeneratePasswordResponse": {
+    "password": "sample"
+  },
+  "GetVariablesResponse": {
+    "variables": [
+      {
+        "masked": true,
+        "name": "sample",
+        "value": "sample"
+      }
+    ]
+  },
+  "Group": {
+    "description": "sample",
+    "groupType": "owners",
+    "id": "sample",
+    "state": "active",
+    "title": "sample",
+    "vaultAccess": [
+      {
+        "accessorType": "user",
+        "accessorUuid": "sample",
+        "permissions": 1,
+        "vaultUuid": "sample"
+      }
+    ]
+  },
+  "GroupAccess": {
+    "groupId": "sample",
+    "permissions": 1
+  },
+  "GroupGetParams": {
+    "vaultPermissions": true
+  },
+  "GroupVaultAccess": {
+    "groupId": "sample",
+    "permissions": 1,
+    "vaultId": "sample"
+  },
+  "Item": {
+    "category": "Login",
+    "createdAt": "2026-12-01T16:15:12.123456Z",
+    "document": {
+      "id": "sample",
+      "name": "sample",
+      "size": 1
+    },
+    "fields": [
+      {
+        "details": {
+          "content": {
+            "code": "sample",
+            "errorMessage": "sample"
+          },
+          "type": "Otp"
+        },
+        "fieldType": "Text",
+        "id": "sample",
+        "sectionId": "sample",
+        "title": "sample",
+        "value": "sample"
+      }
+    ],
+    "files": [
+      {
+        "attributes": {
+          "id": "sample",
+          "name": "sample",
+          "size": 1
+        },
+        "fieldId": "sample",
+        "sectionId": "sample"
+      }
+    ],
+    "id": "sample",
+    "notes": "sample",
+    "sections": [
+      {
+        "id": "sample",
+        "title": "sample"
+      }
+    ],
+    "tags": [
+      "sample"
+    ],
+    "title": "sample",
+    "updatedAt": "2026-12-01T16:15:12.123456Z",
+    "vaultId": "sample",
+    "version": 1,
+    "websites": [
+      {
+        "autofillBehavior": "AnywhereOnWebsite",
+        "label": "sample",
+        "url": "sample"
+      }
+    ]
+  },
+  "ItemCreateParams": {
+    "category": "Login",
+    "document": {
+      "content": [
+        1,
+        2,
+        3
+      ],
+      "name": "sample"
+    },
+    "fields": [
+      {
+        "details": {
+          "content": {
+            "code": "sample",
+            "errorMessage": "sample"
+          },
+          "type": "Otp"
+        },
+        "fieldType": "Text",
+        "id": "sample",
+        "sectionId": "sample",
+        "title": "sample",
+        "value": "sample"
+      }
+    ],
+    "files": [
+      {
+        "content": [
+          1,
+          2,
+          3
+        ],
+        "fieldId": "sample",
+        "name": "sample",
+        "sectionId": "sample"
+      }
+    ],
+    "notes": "sample",
+    "sections": [
+      {
+        "id": "sample",
+        "title": "sample"
+      }
+    ],
+    "tags": [
+      "sample"
+    ],
+    "title": "sample",
+    "vaultId": "sample",
+    "websites": [
+      {
+        "autofillBehavior": "AnywhereOnWebsite",
+        "label": "sample",
+        "url": "sample"
+      }
+    ]
+  },
+  "ItemField": {
+    "details": {
+      "content": {
+        "code": "sample",
+        "errorMessage": "sample"
+      },
+      "type": "Otp"
+    },
+    "fieldType": "Text",
+    "id": "sample",
+    "sectionId": "sample",
+    "title": "sample",
+    "value": "sample"
+  },
+  "ItemFieldDetailsAddress": {
+    "content": {
+      "city": "sample",
+      "country": "sample",
+      "state": "sample",
+      "street": "sample",
+      "zip": "sample"
+    },
+    "type": "Address"
+  },
+  "ItemFieldDetailsOtp": {
+    "content": {
+      "code": "sample",
+      "errorMessage": "sample"
+    },
+    "type": "Otp"
+  },
+  "ItemFieldDetailsSshKey": {
+    "content": {
+      "fingerprint": "sample",
+      "keyType": "sample",
+      "publicKey": "sample"
+    },
+    "type": "SshKey"
+  },
+  "ItemFile": {
+    "attributes": {
+      "id": "sample",
+      "name": "sample",
+      "size": 1
+    },
+    "fieldId": "sample",
+    "sectionId": "sample"
+  },
+  "ItemListFilterByState": {
+    "content": {
+      "active": true,
+      "archived": true
+    },
+    "type": "ByState"
+  },
+  "ItemListFilterByStateInner": {
+    "active": true,
+    "archived": true
+  },
+  "ItemOverview": {
+    "category": "Login",
+    "createdAt": "2026-12-01T16:15:12.123456Z",
+    "id": "sample",
+    "state": "active",
+    "tags": [
+      "sample"
+    ],
+    "title": "sample",
+    "updatedAt": "2026-12-01T16:15:12.123456Z",
+    "vaultId": "sample",
+    "websites": [
+      {
+        "autofillBehavior": "AnywhereOnWebsite",
+        "label": "sample",
+        "url": "sample"
+      }
+    ]
+  },
+  "ItemSection": {
+    "id": "sample",
+    "title": "sample"
+  },
+  "ItemShareAccountPolicy": {
+    "allowedRecipientTypes": [
+      "Email"
+    ],
+    "allowedTypes": [
+      "Authenticated"
+    ],
+    "defaultExpiry": "OneHour",
+    "files": {
+      "allowed": true,
+      "allowedRecipientTypes": [
+        "Email"
+      ],
+      "allowedTypes": [
+        "Authenticated"
+      ],
+      "defaultExpiry": "OneHour",
+      "maxExpiry": "OneHour",
+      "maxSize": 1,
+      "maxViews": 1
+    },
+    "maxExpiry": "OneHour",
+    "maxViews": 1
+  },
+  "ItemShareFiles": {
+    "allowed": true,
+    "allowedRecipientTypes": [
+      "Email"
+    ],
+    "allowedTypes": [
+      "Authenticated"
+    ],
+    "defaultExpiry": "OneHour",
+    "maxExpiry": "OneHour",
+    "maxSize": 1,
+    "maxViews": 1
+  },
+  "ItemShareParams": {
+    "expireAfter": "OneHour",
+    "oneTimeOnly": true,
+    "recipients": [
+      {
+        "parameters": {
+          "email": "sample"
+        },
+        "type": "Email"
+      }
+    ]
+  },
+  "ItemUpdateFailureReasonInternal": {
+    "message": "sample",
+    "type": "internal"
+  },
+  "ItemUpdateFailureReasonItemNotFound": {
+    "type": "itemNotFound"
+  },
+  "ItemUpdateFailureReasonItemStatusFileNotFound": {
+    "type": "itemStatusFileNotFound"
+  },
+  "ItemUpdateFailureReasonItemStatusIncorrectItemVersion": {
+    "type": "itemStatusIncorrectItemVersion"
+  },
+  "ItemUpdateFailureReasonItemStatusPermissionError": {
+    "type": "itemStatusPermissionError"
+  },
+  "ItemUpdateFailureReasonItemStatusTooBig": {
+    "type": "itemStatusTooBig"
+  },
+  "ItemUpdateFailureReasonItemValidationError": {
+    "message": "sample",
+    "type": "itemValidationError"
+  },
+  "ItemsDeleteAllResponse": {
+    "individualResponses": {
+      "key": {
+        "content": null,
+        "error": {
+          "message": "sample",
+          "type": "itemValidationError"
+        }
+      }
+    }
+  },
+  "ItemsGetAllErrorInternal": {
+    "message": "sample",
+    "type": "internal"
+  },
+  "ItemsGetAllErrorItemNotFound": {
+    "type": "itemNotFound"
+  },
+  "ItemsGetAllResponse": {
+    "individualResponses": [
+      {
+        "content": {
+          "category": "Login",
+          "createdAt": "2026-12-01T16:15:12.123456Z",
+          "document": {
+            "id": "sample",
+            "name": "sample",
+            "size": 1
+          },
+          "fields": [
+            {
+              "details": {
+                "content": {
+                  "code": "sample",
+                  "errorMessage": "sample"
+                },
+                "type": "Otp"
+              },
+              "fieldType": "Text",
+              "id": "sample",
+              "sectionId": "sample",
+              "title": "sample",
+              "value": "sample"
+            }
+          ],
+          "files": [
+            {
+              "attributes": {
+                "id": "sample",
+                "name": "sample",
+                "size": 1
+              },
+              "fieldId": "sample",
+              "sectionId": "sample"
+            }
+          ],
+          "id": "sample",
+          "notes": "sample",
+          "sections": [
+            {
+              "id": "sample",
+              "title": "sample"
+            }
+          ],
+          "tags": [
+            "sample"
+          ],
+          "title": "sample",
+          "updatedAt": "2026-12-01T16:15:12.123456Z",
+          "vaultId": "sample",
+          "version": 1,
+          "websites": [
+            {
+              "autofillBehavior": "AnywhereOnWebsite",
+              "label": "sample",
+              "url": "sample"
+            }
+          ]
+        },
+        "error": {
+          "type": "itemNotFound"
+        }
+      }
+    ]
+  },
+  "ItemsUpdateAllResponse": {
+    "individualResponses": [
+      {
+        "content": {
+          "category": "Login",
+          "createdAt": "2026-12-01T16:15:12.123456Z",
+          "document": {
+            "id": "sample",
+            "name": "sample",
+            "size": 1
+          },
+          "fields": [
+            {
+              "details": {
+                "content": {
+                  "code": "sample",
+                  "errorMessage": "sample"
+                },
+                "type": "Otp"
+              },
+              "fieldType": "Text",
+              "id": "sample",
+              "sectionId": "sample",
+              "title": "sample",
+              "value": "sample"
+            }
+          ],
+          "files": [
+            {
+              "attributes": {
+                "id": "sample",
+                "name": "sample",
+                "size": 1
+              },
+              "fieldId": "sample",
+              "sectionId": "sample"
+            }
+          ],
+          "id": "sample",
+          "notes": "sample",
+          "sections": [
+            {
+              "id": "sample",
+              "title": "sample"
+            }
+          ],
+          "tags": [
+            "sample"
+          ],
+          "title": "sample",
+          "updatedAt": "2026-12-01T16:15:12.123456Z",
+          "vaultId": "sample",
+          "version": 1,
+          "websites": [
+            {
+              "autofillBehavior": "AnywhereOnWebsite",
+              "label": "sample",
+              "url": "sample"
+            }
+          ]
+        },
+        "error": {
+          "message": "sample",
+          "type": "itemValidationError"
+        }
+      }
+    ]
+  },
+  "OtpFieldDetails": {
+    "code": "sample",
+    "errorMessage": "sample"
+  },
+  "PasswordRecipeMemorable": {
+    "parameters": {
+      "capitalize": true,
+      "separatorType": "digits",
+      "wordCount": 1,
+      "wordListType": "fullWords"
+    },
+    "type": "Memorable"
+  },
+  "PasswordRecipeMemorableInner": {
+    "capitalize": true,
+    "separatorType": "digits",
+    "wordCount": 1,
+    "wordListType": "fullWords"
+  },
+  "PasswordRecipePin": {
+    "parameters": {
+      "length": 1
+    },
+    "type": "Pin"
+  },
+  "PasswordRecipePinInner": {
+    "length": 1
+  },
+  "PasswordRecipeRandom": {
+    "parameters": {
+      "includeDigits": true,
+      "includeSymbols": true,
+      "length": 1
+    },
+    "type": "Random"
+  },
+  "PasswordRecipeRandomInner": {
+    "includeDigits": true,
+    "includeSymbols": true,
+    "length": 1
+  },
+  "ResolveAllResponse": {
+    "individualResponses": {
+      "key": {
+        "content": {
+          "itemId": "sample",
+          "secret": "sample",
+          "vaultId": "sample"
+        },
+        "error": {
+          "message": "sample",
+          "type": "parsing"
+        }
+      }
+    }
+  },
+  "ResolveReferenceErrorFieldNotFound": {
+    "type": "fieldNotFound"
+  },
+  "ResolveReferenceErrorIncompatibleSshKeyQueryParameterField": {
+    "type": "incompatibleSshKeyQueryParameterField"
+  },
+  "ResolveReferenceErrorIncompatibleTOTPQueryParameterField": {
+    "type": "incompatibleTOTPQueryParameterField"
+  },
+  "ResolveReferenceErrorItemNotFound": {
+    "type": "itemNotFound"
+  },
+  "ResolveReferenceErrorNoMatchingSections": {
+    "type": "noMatchingSections"
+  },
+  "ResolveReferenceErrorOther": {
+    "type": "other"
+  },
+  "ResolveReferenceErrorParsing": {
+    "message": "sample",
+    "type": "parsing"
+  },
+  "ResolveReferenceErrorSSHKeyMetadataNotFound": {
+    "type": "sSHKeyMetadataNotFound"
+  },
+  "ResolveReferenceErrorTooManyItems": {
+    "type": "tooManyItems"
+  },
+  "ResolveReferenceErrorTooManyMatchingFields": {
+    "type": "tooManyMatchingFields"
+  },
+  "ResolveReferenceErrorTooManyVaults": {
+    "type": "tooManyVaults"
+  },
+  "ResolveReferenceErrorUnableToFormatPrivateKeyToOpenSsh": {
+    "type": "unableToFormatPrivateKeyToOpenSsh"
+  },
+  "ResolveReferenceErrorUnableToGenerateTotpCode": {
+    "message": "sample",
+    "type": "unableToGenerateTotpCode"
+  },
+  "ResolveReferenceErrorUnableToParsePrivateKey": {
+    "type": "unableToParsePrivateKey"
+  },
+  "ResolveReferenceErrorUnsupportedFileFormat": {
+    "type": "unsupportedFileFormat"
+  },
+  "ResolveReferenceErrorVaultNotFound": {
+    "type": "vaultNotFound"
+  },
+  "ResolvedReference": {
+    "itemId": "sample",
+    "secret": "sample",
+    "vaultId": "sample"
+  },
+  "Response": {
+    "content": null,
+    "error": null
+  },
+  "SshKeyAttributes": {
+    "fingerprint": "sample",
+    "keyType": "sample",
+    "publicKey": "sample"
+  },
+  "ValidRecipientDomain": {
+    "parameters": {
+      "domain": "sample"
+    },
+    "type": "Domain"
+  },
+  "ValidRecipientDomainInner": {
+    "domain": "sample"
+  },
+  "ValidRecipientEmail": {
+    "parameters": {
+      "email": "sample"
+    },
+    "type": "Email"
+  },
+  "ValidRecipientEmailInner": {
+    "email": "sample"
+  },
+  "Vault": {
+    "access": [
+      {
+        "accessorType": "user",
+        "accessorUuid": "sample",
+        "permissions": 1,
+        "vaultUuid": "sample"
+      }
+    ],
+    "activeItemCount": 1,
+    "attributeVersion": 1,
+    "contentVersion": 1,
+    "description": "sample",
+    "id": "sample",
+    "title": "sample",
+    "vaultType": "personal"
+  },
+  "VaultAccess": {
+    "accessorType": "user",
+    "accessorUuid": "sample",
+    "permissions": 1,
+    "vaultUuid": "sample"
+  },
+  "VaultCreateParams": {
+    "allowAdminsAccess": true,
+    "description": "sample",
+    "title": "sample"
+  },
+  "VaultGetParams": {
+    "accessors": true
+  },
+  "VaultListParams": {
+    "decryptDetails": true
+  },
+  "VaultOverview": {
+    "activeItemCount": 1,
+    "attributeVersion": 1,
+    "contentVersion": 1,
+    "createdAt": "2026-12-01T16:15:12.123456Z",
+    "description": "sample",
+    "id": "sample",
+    "title": "sample",
+    "updatedAt": "2026-12-01T16:15:12.123456Z",
+    "vaultType": "personal"
+  },
+  "VaultUpdateParams": {
+    "description": "sample",
+    "title": "sample"
+  },
+  "Website": {
+    "autofillBehavior": "AnywhereOnWebsite",
+    "label": "sample",
+    "url": "sample"
+  }
+}
