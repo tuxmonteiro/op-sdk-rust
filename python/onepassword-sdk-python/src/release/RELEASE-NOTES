@@ -1,0 +1,9 @@
+# 1Password Python SDK v0.5.0
+
+## NEW
+
+- **1Password Environments management:** You can now create, get, list, edit and delete 1Password Environments and their secrets using the SDK.
+
+## DEPRECATED
+
+- **`get_variables`:** `get_variables` and its `GetVariablesResponse` and `EnvironmentVariable` types are deprecated. Use `list_secrets` instead, which accepts an Environment name or ID and returns secrets directly. To include concealed secret values, set `reveal` to `True`.
