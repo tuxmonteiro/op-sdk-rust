@@ -98,6 +98,7 @@ Full target list:
 | `make build` | Build the workspace |
 | `make test` | Run every test; live tests need `OP_SERVICE_ACCOUNT_TOKEN` |
 | `make test-live` | Run only the live-account suite, single-threaded |
+| `make test-live-cache` | Live cache failover tests (opt-in, a few real calls) |
 | `make test-offline` | Run only the tests that need no account |
 | `make fmt` / `make fmt-check` | Format / verify formatting |
 | `make lint` | `cargo clippy --workspace --all-targets -- -D warnings` |
@@ -361,6 +362,54 @@ and are gated on `OP_SERVICE_ACCOUNT_TOKEN`.
 Known limit: item sharing and group permission management require account permissions that
 a Service Account usually lacks. Those calls are type-checked and covered by tests that
 assert the request is well formed, but a successful round trip needs a privileged token.
+
+## Secret cache and failover
+
+`CachedSecrets` keeps resolved secrets in memory and uses them only when 1Password is
+unavailable:
+
+- Reads always hit 1Password first. A successful read refreshes the entry.
+- On an availability failure, the cached value is returned if it is still within its TTL.
+- The cache is never used for a "not found", a rate limit, or an auth failure: those are
+  definite answers from a healthy service, and a stale value would hide them.
+- `spawn_recovery` probes in the background while the service is down. The first success
+  evicts the stale entries, stores the fresh values, and returns the client to the live
+  path. If the service fails again, the cache takes over again. The cycle repeats.
+
+```rust
+use std::sync::Arc;
+use std::time::Duration;
+use op_sdk_rust::{CachePolicy, CachedSecrets, Source};
+
+let secrets = CachedSecrets::from_client(
+    &client,
+    // ttl: how long a value may serve as a fallback; probe: retry cadence
+    CachePolicy::new(Duration::from_secs(600), Duration::from_secs(30)),
+);
+
+let got = secrets.resolve("op://vault/item/password").await?;
+match got.source {
+    Source::Live => println!("from 1Password"),
+    Source::CacheFallback => println!("1Password down; served from cache"),
+}
+println!("{}", got.value);
+```
+
+`CachePolicy::new(ttl, probe_interval)` is the full configuration; `Default` is a
+ten-minute TTL with a one-minute probe. A zero TTL disables the cache entirely.
+
+The failover logic is tested two ways:
+
+- `crates/op-sdk-rust/src/cached.rs` unit tests use a scripted provider and need no
+  account. They cover priming, fallback, expiry, the full live/cache cycle, recovery
+  retry and give-up, and the exclusions for not-found, rate limit, and auth failure.
+- `crates/op-sdk-rust/tests/live_cache.rs` exercises the same cycle with real reads.
+  It is opt-in (`OP_LIVE_TESTS=1`) and deliberately small: one vault list, one item
+  create, a couple of resolves, one delete per test. Run it with
+  `make test-live-cache`.
+
+The outage is simulated at the provider boundary in every test. No test forces 1Password
+to rate limit or takes the service down.
 
 ## Roadmap
 

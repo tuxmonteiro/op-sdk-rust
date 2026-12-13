@@ -2,10 +2,21 @@
 
 use std::sync::Arc;
 
+use async_trait::async_trait;
 use op_shared::types::{GeneratePasswordResponse, PasswordRecipe, ResolveAllResponse};
 use op_shared::{Error, Result};
 use python_bridge::Bridge;
 use serde_json::json;
+
+use crate::cached::SecretProvider;
+
+/// The live API implements the provider trait so [`crate::CachedSecrets`] can wrap it.
+#[async_trait]
+impl SecretProvider for Secrets {
+    async fn get_secret(&self, reference: &str) -> Result<String> {
+        self.resolve(reference).await
+    }
+}
 
 /// Secrets operations (`client.secrets` in the Python SDK).
 #[derive(Clone)]

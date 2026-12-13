@@ -26,6 +26,13 @@ pub enum Error {
     #[error("1Password SDK error: {message}")]
     Sdk { message: String },
 
+    /// The requested item or reference does not exist.
+    ///
+    /// Distinct from [`Error::Sdk`] because it is a definite answer from a healthy
+    /// service, not an outage: a cache must not serve a stale value for it.
+    #[error("not found: {message}")]
+    NotFound { message: String },
+
     /// The request payload exceeds the 50 MiB FFI message limit.
     #[error("message size {actual} bytes exceeds the {limit} byte limit")]
     MessageTooLarge { limit: usize, actual: usize },

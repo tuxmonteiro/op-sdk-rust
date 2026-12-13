@@ -126,6 +126,21 @@ same operations and need `OP_SERVICE_ACCOUNT_TOKEN`.
 - Linux: `libssl` 3, `glibc` >= 2.32
 - Prebuilt native libs exist only for `x86_64` and `aarch64`; `setup.py` selects them via `platform.machine()` overridden by `PYTHON_MACHINE_PLATFORM` / `PYTHON_OS_PLATFORM`
 
+## Secret cache
+
+`crates/op-sdk-rust/src/cache.rs` (the TTL store) and `src/cached.rs` (failover wrapper
+plus `spawn_recovery`) implement secret caching. Rules that future changes must keep:
+
+- Follow `cache.rs` module docs. The cache is a fallback only; reads always try 1Password
+  first and a success refreshes the entry.
+- Never serve a cached value for `NotFound`, `RateLimitExceeded`, or `AuthExpired`. These
+  are definite answers from a healthy service; masking them with stale data is a bug.
+  `SecretCache::is_availability_failure` encodes this list, and `cache.rs` tests lock it in.
+- `SecretProvider` is the seam for tests; the live `Secrets` implements it. Add provider
+  behavior to test doubles rather than mocking HTTP.
+- Cache files must not be named `*secrets*`: the environment denies reads of those paths.
+  Files here are `cache.rs`, `cached.rs`, and `secret.rs` for that reason.
+
 ## Repo-level development rules
 
 - Strict ASCII: every committed file (code, docs, commit messages) uses only code points

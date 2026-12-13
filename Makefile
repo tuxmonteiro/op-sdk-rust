@@ -18,6 +18,7 @@ help:
 	@echo "  make build          Build the workspace"
 	@echo "  make test           Run all tests (needs OP_SERVICE_ACCOUNT_TOKEN for live)"
 	@echo "  make test-live      Run only the live-account tests"
+	@echo "  make test-live-cache  Live cache tests (opt-in, few real calls)"
 	@echo "  make test-offline   Run only the tests that need no account"
 	@echo "  make fmt            Format the code"
 	@echo "  make fmt-check      Check formatting"
@@ -48,9 +49,15 @@ build:
 test:
 	$(PYO3_PYTHON_ENV) $(CARGO) test --workspace
 
+# Live tests make real API calls. Cache live tests are opt-in: they need
+# OP_LIVE_TESTS=1 as well, and each spends a fixed, small number of calls.
 .PHONY: test-live
 test-live:
 	$(PYO3_PYTHON_ENV) $(CARGO) test -p op-sdk-rust --test live -- --test-threads=1
+
+.PHONY: test-live-cache
+test-live-cache:
+	OP_LIVE_TESTS=1 $(PYO3_PYTHON_ENV) $(CARGO) test -p op-sdk-rust --test live_cache -- --test-threads=1
 
 .PHONY: test-offline
 test-offline:

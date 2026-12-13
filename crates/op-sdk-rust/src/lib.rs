@@ -2,6 +2,8 @@
 
 pub(crate) use client::{invoke, invoke_stateless};
 
+pub mod cache;
+pub mod cached;
 pub mod client;
 pub mod environments;
 pub mod groups;
@@ -14,6 +16,10 @@ pub const DEFAULT_INTEGRATION_NAME: &str = python_bridge::DEFAULT_INTEGRATION_NA
 /// Default integration version reported to 1Password.
 pub const DEFAULT_INTEGRATION_VERSION: &str = python_bridge::DEFAULT_INTEGRATION_VERSION;
 
+pub use cache::SecretCache;
+pub use cached::{
+    spawn_recovery, CachePolicy, CachedSecret, CachedSecrets, SecretProvider, Source,
+};
 pub use client::{Auth, Client, ClientBuilder};
 pub use op_shared as types;
 pub use op_shared::{Error, Result};

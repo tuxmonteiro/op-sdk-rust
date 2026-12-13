@@ -9,6 +9,32 @@ variables from one Environment at startup, the app validates that the variables 
 are present, and the rest of the code works with typed values and never touches the
 1Password client again.
 
+It also holds every value in an in-memory cache with a TTL. If 1Password becomes
+unreachable, the app keeps starting from the cache while a background probe waits for the
+service to return; the first successful probe refreshes the cache and the app goes back to
+reading live values.
+
+## Offline behavior
+
+The cache is a fallback, not a primary store:
+
+| Event | Behavior |
+|-------|----------|
+| Read succeeds | Value refreshed in the cache |
+| 1Password unreachable | Cached value served if within `--cache-ttl-secs` |
+| Cached value expired | Startup fails with a clear error |
+| Variable missing in 1Password | Startup fails; the cache is not consulted |
+| Rate limit or auth failure | Surfaced to the caller; the cache is not consulted |
+| Service returns | Background probe refreshes the cache and logs recovery |
+
+Rate limits and auth failures are excluded on purpose: both are definite answers from a
+healthy service, so a stale value would mask a real problem.
+
+The app never forces those conditions. The only outage it creates is `--simulate-outage`,
+which flips a flag in-process after priming, so the request path stops before reaching
+the network. Verifying the failover costs two live reads (the priming pass) and nothing
+else.
+
 ## Why 1Password Environments
 
 An Environment holds named secrets for one deployment (for example `staging`). The app
@@ -36,6 +62,9 @@ The app reads two variables:
 |----------|---------|
 | `OP_SERVICE_ACCOUNT_TOKEN` | Service Account token used to authenticate |
 | `OP_ENVIRONMENT_ID` | Environment name or ID to operate on |
+| `OP_CACHE_TTL_SECS` | How long a cached value may serve during an outage (default 600) |
+| `OP_PROBE_SECS` | How often to retry 1Password while it is down (default 30) |
+| `OP_RECOVERY_WAIT_SECS` | How long `--simulate-outage` waits for recovery (default 5) |
 
 Put them in a `.env` file in this directory (the app loads `.env` automatically):
 
@@ -83,7 +112,8 @@ PYO3_PYTHON=/path/to/venv/bin/python VIRTUAL_ENV=/path/to/venv \
 ### Commands
 
 Every command below assumes the shell already has `VIRTUAL_ENV` pointing at the venv and
-the two variables from `.env` loaded (the app loads `.env` automatically):
+the variables from `.env` loaded (the app loads `.env` automatically). `check` also accepts
+`--cache-ttl-secs` and `--probe-secs` to override the cache policy:
 
 ```bash
 export VIRTUAL_ENV="$PWD/../.venv"
@@ -114,10 +144,35 @@ LOG_LEVEL                 de****
 ```
 
 Validate that the required variables are present. This is the check you run in CI or at
-startup:
+startup. It loads through the cache, so it still works during an outage:
 
 ```bash
 cargo run -- check
+```
+
+With a five-minute cache and a ten-second probe:
+
+```bash
+cargo run -- check --cache-ttl-secs 300 --probe-secs 10
+```
+
+Prove the fallback path without touching the live service:
+
+```bash
+cargo run -- check --simulate-outage
+```
+
+This reads both variables from 1Password to prime the cache, then switches the provider
+to failing in-process. The second pass is served entirely from the cache: the table below
+shows `SOURCE = cache`, and no request is sent. The simulated outage is cleared
+immediately, so the bounded recovery probe (`--recovery-wait-secs`, default 5) then
+confirms the live path with the real service. The real 1Password API is never asked to
+fail or rate limit.
+
+```
+VARIABLE                  SOURCE          VALUE (masked)
+DATABASE_URL              cache           post******************************
+API_TOKEN                 cache           sk-l****************
 ```
 
 Exit code 0 means `DATABASE_URL` and `API_TOKEN` both exist; the app then loads them into
@@ -218,6 +273,7 @@ example/
   Cargo.toml      standalone project, not part of the crate workspace
   src/main.rs     CLI: list, show, check, set, remove
   src/config.rs   typed configuration built from Environment variables
+  src/loader.rs   cached load with failover and background recovery
   src/mask.rs     masked rendering for safe logging
 ```
 

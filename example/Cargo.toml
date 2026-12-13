@@ -13,6 +13,7 @@ publish = false
 [dependencies]
 op-sdk-rust = { path = "../crates/op-sdk-rust" }
 anyhow = "1"
+async-trait = "0.1"
 clap = { version = "4", features = ["derive", "env"] }
 dotenvy = "0.15"
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "signal"] }

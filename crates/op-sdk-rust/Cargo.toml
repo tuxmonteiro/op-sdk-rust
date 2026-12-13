@@ -10,11 +10,12 @@ repository.workspace = true
 [dependencies]
 op-shared = { version = "0.1.0", path = "../op-shared" }
 python-bridge = { version = "0.1.0", path = "../python-bridge" }
+async-trait.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true
 tokio.workspace = true
 
 [dev-dependencies]
-tokio = { workspace = true, features = ["rt-multi-thread", "macros", "sync", "time"] }
+tokio = { workspace = true, features = ["rt-multi-thread", "macros", "sync", "time", "test-util"] }
 dotenvy = "0.15"
