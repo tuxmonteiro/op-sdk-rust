@@ -1,12 +1,16 @@
 # 1Password Rust SDK
 
+> [!WARNING]
+> **⚠️ Not affiliated with, endorsed by, or supported by AgileBits Inc. / 1Password.** </br>
+> Using an unofficial client may be against 1Password's terms of service; that's for you to judge. For anything important, use the official [`op` CLI](https://developer.1password.com/docs/cli/) or the [official SDKs](https://developer.1password.com/docs/sdks/).
+
 A Rust crate wrapping the official 1Password Python SDK. The bridge runs on
 [PyO3](https://pyo3.rs/) and imports the installed `onepassword-sdk` distribution (pinned to
 `0.5.0`) from the interpreter. No source copy of the Python SDK is kept in this repository.
 
 ## Objective: complete API coverage
 
-This project MUST cover the full 1Password Python API in Rust. Every public capability of
+This project cover the full 1Password Python API in Rust. Every public capability of
 the Python SDK gets a corresponding, idiomatic Rust binding. Partial coverage is not done:
 a Python SDK feature without a Rust equivalent is a bug in this crate.
 
