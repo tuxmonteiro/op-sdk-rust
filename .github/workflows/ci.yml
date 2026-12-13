@@ -24,9 +24,19 @@ env:
   SDK_VERSION: "0.5.0"
 
 jobs:
-  quality:
-    name: Build and test (linux)
-    runs-on: ubuntu-latest
+  test:
+    name: Build and test (linux ${{ matrix.arch }})
+    # Both legs run the same steps on native hardware: the SDK ships uniffi libraries
+    # only for x86_64 and aarch64, so each architecture is exercised, not cross-built.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86_64
+            runner: ubuntu-latest
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v4
 
@@ -37,6 +47,8 @@ jobs:
           components: rustfmt, clippy
 
       - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.arch }}
 
       - name: Install Python and the SDK
         uses: actions/setup-python@v5
@@ -54,7 +66,16 @@ jobs:
           echo "PYO3_PYTHON=$GITHUB_WORKSPACE/.venv/bin/python" >> "$GITHUB_ENV"
           echo "VIRTUAL_ENV=$GITHUB_WORKSPACE/.venv" >> "$GITHUB_ENV"
 
+      - name: Confirm the runner matches the matrix architecture
+        run: |
+          expected="${{ matrix.arch }}"
+          if [ "$expected" = "arm64" ]; then expected="aarch64"; fi
+          actual="$(uname -m)"
+          test "$actual" = "$expected" || { echo "expected $expected, got $actual"; exit 1; }
+          .venv/bin/python -c "import platform; print(platform.machine())"
+
       - name: Format
+        if: matrix.arch == 'x86_64'
         run: cargo fmt --all -- --check
 
       - name: Clippy
@@ -67,53 +88,10 @@ jobs:
         run: cargo test --manifest-path example/Cargo.toml
 
       - name: Generated files are current
+        if: matrix.arch == 'x86_64'
         run: |
           make codegen
           git diff --exit-code -- tests/parity/manifest.json crates/op-shared/src/types.rs crates/op-sdk-rust/tests/fixtures
-
-  arm64:
-    name: Build and test (linux arm64)
-    runs-on: ubuntu-24.04-arm
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Install Rust 1.100.1
-        uses: dtolnay/rust-toolchain@stable
-        with:
-          toolchain: "1.100.1"
-          components: clippy
-
-      - uses: Swatinem/rust-cache@v2
-
-      - name: Install Python and the SDK
-        uses: actions/setup-python@v5
-        with:
-          python-version: ${{ env.PYTHON_VERSION }}
-
-      - name: Install onepassword-sdk
-        run: |
-          python -m venv .venv
-          .venv/bin/pip install --upgrade pip
-          .venv/bin/pip install "onepassword-sdk==${SDK_VERSION}" pytest pytest-asyncio
-
-      - name: Environment for embedded Python
-        run: |
-          echo "PYO3_PYTHON=$GITHUB_WORKSPACE/.venv/bin/python" >> "$GITHUB_ENV"
-          echo "VIRTUAL_ENV=$GITHUB_WORKSPACE/.venv" >> "$GITHUB_ENV"
-
-      - name: Confirm the runner is aarch64
-        run: |
-          test "$(uname -m)" = "aarch64" || { echo "expected aarch64, got $(uname -m)"; exit 1; }
-          .venv/bin/python -c "import platform; print(platform.machine())"
-
-      - name: Clippy
-        run: cargo clippy --workspace --all-targets -- -D warnings
-
-      - name: Test
-        run: cargo test --workspace
-
-      - name: Example unit tests
-        run: cargo test --manifest-path example/Cargo.toml
 
   security:
     name: Dependency audit (linux)
@@ -180,7 +158,7 @@ jobs:
 
   publish:
     name: Publish to crates.io
-    needs: [quality, arm64, security]
+    needs: [test, security]
     runs-on: ubuntu-latest
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
     steps:
