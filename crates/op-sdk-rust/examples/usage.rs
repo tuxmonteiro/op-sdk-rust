@@ -22,7 +22,7 @@ async fn connect() -> Result<Client> {
         })?;
     Client::builder()
         .auth(Auth::ServiceAccount(token))
-        .integration("op-sdk-rust-examples", "0.1.0")
+        .integration("op-sdk-rust-examples", "1.0.0")
         .build()
         .await
 }

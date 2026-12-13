@@ -62,7 +62,7 @@ async fn client() -> Option<Client> {
     let token = token()?;
     Client::builder()
         .auth(Auth::ServiceAccount(token.to_string()))
-        .integration("op-sdk-rust-live", "0.1.0")
+        .integration("op-sdk-rust-live", "1.0.0")
         .build()
         .await
         .ok()
@@ -756,7 +756,7 @@ async fn live_bad_token_is_rejected() {
     let _ = client_or_skip!();
     let result = Client::builder()
         .auth(Auth::ServiceAccount("ops_invalidtoken".into()))
-        .integration("op-sdk-rust-live", "0.1.0")
+        .integration("op-sdk-rust-live", "1.0.0")
         .build()
         .await;
     let err = match result {

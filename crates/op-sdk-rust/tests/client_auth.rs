@@ -8,7 +8,7 @@
 async fn invalid_token_is_rejected_by_the_core() {
     let result = op_sdk_rust::Client::builder()
         .auth(op_sdk_rust::Auth::ServiceAccount("not-a-real-token".into()))
-        .integration("op-sdk-rust-tests", "0.1.0")
+        .integration("op-sdk-rust-tests", "1.0.0")
         .build()
         .await;
 

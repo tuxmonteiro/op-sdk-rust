@@ -51,7 +51,7 @@ async fn client() -> Option<Client> {
     let token = token()?;
     Client::builder()
         .auth(Auth::ServiceAccount(token.to_string()))
-        .integration("op-sdk-rust-live-cache", "0.1.0")
+        .integration("op-sdk-rust-live-cache", "1.0.0")
         .build()
         .await
         .ok()

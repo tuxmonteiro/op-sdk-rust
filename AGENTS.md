@@ -2,13 +2,12 @@
 
 Instructions for any automated agent working in this repository.
 
-## Text encoding: strict ASCII
+## Text encoding: ASCII in content you author
 
-Every file committed to this repository MUST contain only ASCII characters (code points
-`0x00` to `0x7F`). This applies to source code, tests, scripts, Markdown documentation,
-commit messages, and generated files.
-
-Rule: use strict ASCII in all authored and generated content.
+Every character an agent writes or generates MUST be ASCII (code points `0x00` to `0x7F`).
+This applies to source code, tests, scripts, Markdown, commit messages, and generated
+files. The generator scripts under `scripts/` must emit ASCII only; when a generated file
+contains non-ASCII text, fix the generator, not the output.
 
 - Write `->` instead of a Unicode arrow.
 - Write `<-` instead of a Unicode left arrow.
@@ -18,18 +17,20 @@ Rule: use strict ASCII in all authored and generated content.
   non-breaking spaces.
 - Do not use emoji or box-drawing characters.
 
-Why: the repository must render identically in every terminal, diff viewer, CI log, and
-editor regardless of font or locale, and must not break single-byte tooling.
+Why: an agent cannot verify how a character renders in the reader's terminal, font, or
+locale. ASCII is always legible and never corrupts single-byte tooling.
 
-Checking a file:
+Characters that already exist in a file and were not written by an agent are allowed. Do
+not rewrite, transliterate, or delete them, and do not flag them as violations.
+
+Checking what you changed:
 
 ```bash
 grep -nP "[^\x00-\x7F]" <path>
 ```
 
-A match means the file violates this rule. Fix the character or replace it with an ASCII
-equivalent before committing. The generator scripts under `scripts/` must emit ASCII only;
-when a generated file contains non-ASCII text, fix the generator, not the output.
+A match is a violation only if the agent introduced or changed that character. A match on
+a line the agent did not author is pre-existing content: leave it alone.
 
 ## Git commits
 
