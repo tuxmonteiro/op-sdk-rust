@@ -74,3 +74,60 @@ fn default_search_path() -> Vec<PathBuf> {
     }
     paths
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn explicit_path_is_preferred() {
+        let config = BridgeConfig {
+            python_path: Vec::new(),
+            interpreter: None,
+        }
+        .with_python_path("/explicit");
+        assert_eq!(config.python_path, vec![PathBuf::from("/explicit")]);
+    }
+
+    #[test]
+    fn with_python_path_prepends() {
+        let config = BridgeConfig {
+            python_path: vec![PathBuf::from("/second")],
+            interpreter: None,
+        }
+        .with_python_path("/first");
+        assert_eq!(
+            config.python_path,
+            vec![PathBuf::from("/first"), PathBuf::from("/second")]
+        );
+    }
+
+    #[test]
+    fn resolves_first_candidate_containing_package() {
+        let temp = std::env::temp_dir().join(format!("op-sdk-resolve-{}", std::process::id()));
+        let package = temp.join("onepassword");
+        std::fs::create_dir_all(&package).expect("create temp package");
+        let config = BridgeConfig {
+            python_path: vec![PathBuf::from("/definitely/missing"), temp.clone()],
+            interpreter: None,
+        };
+        assert_eq!(config.resolve_sdk_src().ok(), Some(temp.clone()));
+        std::fs::remove_dir_all(&temp).ok();
+    }
+
+    #[test]
+    fn errors_when_no_candidate_has_package() {
+        let config = BridgeConfig {
+            python_path: vec![PathBuf::from("/definitely/missing")],
+            interpreter: None,
+        };
+        let err = config.resolve_sdk_src().expect_err("must fail");
+        assert!(err.contains(SDK_SRC_DIR_ENV_VAR), "{err}");
+    }
+
+    #[test]
+    fn default_and_explicit_interpreter_are_independent() {
+        let config = BridgeConfig::default();
+        assert!(config.interpreter.is_none());
+    }
+}

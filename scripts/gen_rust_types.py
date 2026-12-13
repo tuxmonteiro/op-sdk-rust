@@ -180,15 +180,17 @@ def rust_type(annotation: typing.Any) -> str:
 
     if origin is typing.Union or origin is types.UnionType:
         non_none = [a for a in args if a is not type(None)]
+        optional = len(non_none) != len(args)
         if len(non_none) == 1:
             return f"Option<{rust_type(non_none[0])}>"
         # A union of variants under a known tagged union maps to that union.
         names = {a.__name__ for a in non_none if isinstance(a, type)}
         reverse = union_reverse_map()
         owners = {reverse[n] for n in names if n in reverse}
+        base = "serde_json::Value"
         if len(owners) == 1 and names <= set(UNIONS[next(iter(owners))]):
-            return next(iter(owners))
-        return "serde_json::Value"
+            base = next(iter(owners))
+        return f"Option<{base}>" if optional else base
 
     if origin in (list, typing.List):
         return f"Vec<{rust_type(args[0])}>"

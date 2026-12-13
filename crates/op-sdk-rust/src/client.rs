@@ -156,5 +156,60 @@ pub(crate) async fn invoke_stateless(
 }
 
 fn parse_result(result: python_bridge::OperationResult) -> Result<Value> {
+    // Void operations (delete, archive, validate) return an empty string from the core;
+    // Python's sub-clients discard it without parsing. Mirror that: an empty response is
+    // `null`.
+    if result.json.trim().is_empty() {
+        return Ok(Value::Null);
+    }
     serde_json::from_str(&result.json).map_err(Error::Json)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn result(json: &str) -> python_bridge::OperationResult {
+        python_bridge::OperationResult {
+            json: json.to_string(),
+        }
+    }
+
+    #[test]
+    fn empty_response_is_null() {
+        assert_eq!(parse_result(result("")).ok(), Some(Value::Null));
+        assert_eq!(parse_result(result("   \n")).ok(), Some(Value::Null));
+    }
+
+    #[test]
+    fn valid_json_is_parsed() {
+        let value = parse_result(result(r#"{"title":"x"}"#)).expect("parse");
+        assert_eq!(value["title"], "x");
+    }
+
+    #[test]
+    fn malformed_json_is_an_error() {
+        assert!(matches!(parse_result(result("{")), Err(Error::Json(_))));
+    }
+
+    #[test]
+    fn builder_without_auth_fails_before_starting_python() {
+        let runtime = tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()
+            .expect("runtime");
+        let err = runtime
+            .block_on(Client::builder().build())
+            .err()
+            .expect("missing auth must fail");
+        assert!(matches!(err, Error::Python { .. }));
+    }
+
+    #[test]
+    fn auth_variants_are_distinct() {
+        let token = Auth::ServiceAccount("ops_x".into());
+        let desktop = Auth::Desktop("account".into());
+        assert!(matches!(token, Auth::ServiceAccount(_)));
+        assert!(matches!(desktop, Auth::Desktop(_)));
+    }
 }

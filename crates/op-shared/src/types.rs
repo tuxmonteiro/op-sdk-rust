@@ -603,7 +603,8 @@ pub struct ItemField {
     pub section_id: Option<String>,
     pub field_type: ItemFieldType,
     pub value: String,
-    pub details: ItemFieldDetails,
+    #[serde(default)]
+    pub details: Option<ItemFieldDetails>,
 }
 
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
