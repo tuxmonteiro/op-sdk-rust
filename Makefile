@@ -108,7 +108,7 @@ codegen:
 .PHONY: parity-check
 parity-check: codegen
 	$(CARGO) fmt --all -- --check
-	git diff --exit-code -- tests/parity/manifest.json crates/op-shared/src/types.rs
+	git diff --exit-code -- tests/parity/manifest.json crates/op-sdk-rust-shared/src/types.rs
 
 .PHONY: example
 example:
@@ -130,10 +130,10 @@ coverage:
 
 # Dry run tolerates a dirty tree so packaging can be checked before committing.
 #
-# Dependent crates reference each other by version, so python-bridge and op-sdk-rust
-# can only be dry-run packaged once op-shared is on crates.io. Set
+# Dependent crates reference each other by version, so op-sdk-rust-bridge and op-sdk-rust
+# can only be dry-run packaged once op-sdk-rust-shared is on crates.io. Set
 # PUBLISH_DRY_CRATES to override which crates to check.
-PUBLISH_DRY_CRATES ?= op-shared
+PUBLISH_DRY_CRATES ?= op-sdk-rust-shared
 .PHONY: publish-dry
 publish-dry:
 	@for crate in $(PUBLISH_DRY_CRATES); do \
@@ -144,8 +144,8 @@ publish-dry:
 
 .PHONY: publish
 publish: fmt-check lint
-	$(PYO3_PYTHON_ENV) $(CARGO) publish -p op-shared
-	$(PYO3_PYTHON_ENV) $(CARGO) publish -p python-bridge
+	$(PYO3_PYTHON_ENV) $(CARGO) publish -p op-sdk-rust-shared
+	$(PYO3_PYTHON_ENV) $(CARGO) publish -p op-sdk-rust-bridge
 	$(PYO3_PYTHON_ENV) $(CARGO) publish -p op-sdk-rust
 
 .PHONY: clean

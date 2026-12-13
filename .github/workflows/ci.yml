@@ -91,7 +91,7 @@ jobs:
         if: matrix.arch == 'x86_64'
         run: |
           make codegen
-          git diff --exit-code -- tests/parity/manifest.json crates/op-shared/src/types.rs crates/op-sdk-rust/tests/fixtures
+          git diff --exit-code -- tests/parity/manifest.json crates/op-sdk-rust-shared/src/types.rs crates/op-sdk-rust/tests/fixtures
 
   security:
     name: Dependency audit (linux)
@@ -199,7 +199,7 @@ jobs:
 
       - name: Package check
         run: |
-          cargo package -p op-shared
+          cargo package -p op-sdk-rust-shared
 
       - name: Publish crates in dependency order
         env:
@@ -207,7 +207,7 @@ jobs:
           CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
         run: |
           set -euo pipefail
-          for crate in op-shared python-bridge op-sdk-rust; do
+          for crate in op-sdk-rust-shared op-sdk-rust-bridge op-sdk-rust; do
             echo "== publishing $crate =="
             cargo publish -p "$crate"
             if [ "$crate" != "op-sdk-rust" ]; then

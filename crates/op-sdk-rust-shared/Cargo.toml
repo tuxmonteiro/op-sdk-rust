@@ -1,11 +1,12 @@
 [package]
-name = "op-shared"
+name = "op-sdk-rust-shared"
 description = "Shared types, errors and wire helpers for op-sdk-rust"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
+readme = "README.md"
 
 [dependencies]
 serde.workspace = true

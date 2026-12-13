@@ -1,14 +1,15 @@
 [package]
-name = "python-bridge"
+name = "op-sdk-rust-bridge"
 description = "Embedded-CPython bridge to the vendored 1Password Python SDK"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
+readme = "README.md"
 
 [dependencies]
-op-shared = { version = "1.0.0", path = "../op-shared" }
+op-sdk-rust-shared = { version = "1.0.1", path = "../op-sdk-rust-shared" }
 pyo3.workspace = true
 serde.workspace = true
 serde_json.workspace = true

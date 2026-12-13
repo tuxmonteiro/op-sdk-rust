@@ -7,8 +7,8 @@ Delivered:
 - `scripts/dump_python_surface.py` -> 41-operation manifest (`tests/parity/manifest.json`).
 - `scripts/gen_fixtures.py` -> 80 wire fixtures (`crates/op-sdk-rust/tests/fixtures/types.json`).
 - `scripts/gen_rust_types.py` -> generated serde model for all 81 pydantic models,
-  20 enums and 6 tagged unions (`crates/op-shared/src/types.rs`).
-- `crates/python-bridge`: interpreter thread, asyncio loop, both transports, typed
+  20 enums and 6 tagged unions (`crates/op-sdk-rust-shared/src/types.rs`).
+- `crates/op-sdk-rust-bridge`: interpreter thread, asyncio loop, both transports, typed
   error mapping, 50 MiB guard.
 - `crates/op-sdk-rust`: `Client` + `secrets`/`items`(+`files`,`shares`)/`vaults`/
   `environments`/`groups`, all 41 operations bound.
@@ -125,7 +125,7 @@ inside.
 Cargo.toml                     # [workspace]
 crates/
   shared/                      # error types, JSON envelope, config
-  python-bridge/               # PyO3 embed + interpreter thread + invoke transport
+  op-sdk-rust-bridge/               # PyO3 embed + interpreter thread + invoke transport
   secrets/                     # Secrets API (resolve, resolve_all, password recipes)
   items/                       # Items + ItemsFiles + ItemsShares
   vaults/                      # Vaults API
@@ -138,7 +138,7 @@ tests/integration/             # live-account tests
 ```
 
 Each API crate: `domain/` (types + operation names), `application/` (use cases), no
-`infrastructure/` of its own - the transport is injected from `python-bridge`.
+`infrastructure/` of its own - the transport is injected from `op-sdk-rust-bridge`.
 
 ## Phases
 

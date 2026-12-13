@@ -2,14 +2,14 @@
 
 use std::sync::Arc;
 
-use op_shared::bytes::Bytes;
-use op_shared::types::{
+use op_sdk_rust_bridge::Bridge;
+use op_sdk_rust_shared::bytes::Bytes;
+use op_sdk_rust_shared::types::{
     DocumentCreateParams, FileAttributes, FileCreateParams, Item, ItemCreateParams, ItemListFilter,
     ItemOverview, ItemShareAccountPolicy, ItemShareParams, ItemsDeleteAllResponse,
     ItemsGetAllResponse, ItemsUpdateAllResponse, ValidRecipient,
 };
-use op_shared::{Error, Result};
-use python_bridge::Bridge;
+use op_sdk_rust_shared::{Error, Result};
 use serde_json::json;
 
 /// Items operations (`client.items`).

@@ -9,15 +9,16 @@ use op_sdk_rust::types::{
     WordListType,
 };
 
-fn bridge() -> python_bridge::Bridge {
-    python_bridge::Bridge::new(python_bridge::BridgeConfig::default()).expect("bridge starts")
+fn bridge() -> op_sdk_rust_bridge::Bridge {
+    op_sdk_rust_bridge::Bridge::new(op_sdk_rust_bridge::BridgeConfig::default())
+        .expect("bridge starts")
 }
 
 async fn generate(recipe: PasswordRecipe) -> String {
     let bridge = bridge();
     // Stateless ops do not need authentication.
     let value = bridge
-        .invoke(python_bridge::Operation::stateless(
+        .invoke(op_sdk_rust_bridge::Operation::stateless(
             "GeneratePassword",
             serde_json::json!({ "recipe": serde_json::to_value(&recipe).unwrap() }),
         ))
@@ -55,7 +56,7 @@ async fn generates_memorable_password() {
 async fn validate_secret_reference_accepts_and_rejects() {
     let bridge = bridge();
     bridge
-        .invoke(python_bridge::Operation::stateless(
+        .invoke(op_sdk_rust_bridge::Operation::stateless(
             "ValidateSecretReference",
             serde_json::json!({ "secret_reference": "op://vault/item/field" }),
         ))
@@ -63,7 +64,7 @@ async fn validate_secret_reference_accepts_and_rejects() {
         .expect("valid reference");
 
     let err = bridge
-        .invoke(python_bridge::Operation::stateless(
+        .invoke(op_sdk_rust_bridge::Operation::stateless(
             "ValidateSecretReference",
             serde_json::json!({ "secret_reference": "not-a-reference" }),
         ))
@@ -79,7 +80,7 @@ async fn rejects_oversized_payload_before_crossing() {
     let big = "a".repeat(50 * 1024 * 1024 + 1);
     let bridge = bridge();
     let err = bridge
-        .invoke(python_bridge::Operation::stateless(
+        .invoke(op_sdk_rust_bridge::Operation::stateless(
             "ValidateSecretReference",
             serde_json::json!({ "secret_reference": big }),
         ))

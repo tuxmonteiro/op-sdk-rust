@@ -13,10 +13,10 @@ use std::sync::Arc;
 use std::time::Duration;
 
 #[cfg(test)]
-use op_shared::Error;
+use op_sdk_rust_shared::Error;
 
 use async_trait::async_trait;
-use op_shared::Result;
+use op_sdk_rust_shared::Result;
 
 use crate::cache::SecretCache;
 
@@ -232,7 +232,7 @@ mod tests {
     /// `Error` is not `Clone`, so the failure is stored as a factory closure that
     /// builds a fresh error per call.
     struct ScriptedProvider {
-        fail_with: Mutex<Option<fn() -> op_shared::Error>>,
+        fail_with: Mutex<Option<fn() -> op_sdk_rust_shared::Error>>,
         value: Mutex<String>,
     }
 

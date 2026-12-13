@@ -1,13 +1,13 @@
 [workspace]
 resolver = "2"
-members = ["crates/op-shared", "crates/python-bridge", "crates/op-sdk-rust"]
+members = ["crates/op-sdk-rust-shared", "crates/op-sdk-rust-bridge", "crates/op-sdk-rust"]
 
 [workspace.package]
-version = "1.0.0"
+version = "1.0.1"
 edition = "2021"
 rust-version = "1.100.1"
 license = "MIT"
-repository = "https://github.com/fibonsai/op-sdk-rust"
+repository = "https://github.com/tuxmonteiro/op-sdk-rust"
 
 [workspace.dependencies]
 serde = { version = "1", features = ["derive"] }

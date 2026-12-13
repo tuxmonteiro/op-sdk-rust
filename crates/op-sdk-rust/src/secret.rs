@@ -3,9 +3,9 @@
 use std::sync::Arc;
 
 use async_trait::async_trait;
-use op_shared::types::{GeneratePasswordResponse, PasswordRecipe, ResolveAllResponse};
-use op_shared::{Error, Result};
-use python_bridge::Bridge;
+use op_sdk_rust_bridge::Bridge;
+use op_sdk_rust_shared::types::{GeneratePasswordResponse, PasswordRecipe, ResolveAllResponse};
+use op_sdk_rust_shared::{Error, Result};
 use serde_json::json;
 
 use crate::cached::SecretProvider;

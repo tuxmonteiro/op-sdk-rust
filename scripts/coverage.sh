@@ -31,7 +31,7 @@ RUSTFLAGS="-C instrument-coverage" \
 
 mapfile -t BINS < <(
     find "$TARGET_DIR/debug/build" -type f -executable \
-        \( -name 'op_sdk_rust-*' -o -name 'op_shared-*' -o -name 'python_bridge-*' \
+        \( -name 'op_sdk_rust-*' -o -name 'op_sdk_rust_shared-*' -o -name 'op_sdk_rust_bridge-*' \
            -o -name 'fixtures-*' -o -name 'parity-*' -o -name 'bridge_stateless-*' \
            -o -name 'client_auth-*' -o -name 'live-*' \) \
         | grep -v build_script_build | sed 's/^/-object /'

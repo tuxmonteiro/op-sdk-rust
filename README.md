@@ -44,8 +44,8 @@ native Rust types (serde) on the way back.
 ## Workspace layout
 
 ```
-crates/op-shared/        Wire types (generated from types.py), errors, RFC 3339 timestamps
-crates/python-bridge/    PyO3 interpreter thread, transport, invocation envelope
+crates/op-sdk-rust-shared/        Wire types (generated from types.py), errors, RFC 3339 timestamps
+crates/op-sdk-rust-bridge/    PyO3 interpreter thread, transport, invocation envelope
 crates/op-sdk-rust/      Client aggregate: secrets, items, vaults, environments, groups
 scripts/                 Codegen: Python surface manifest, fixtures, Rust types
 tests/parity/            Generated operation manifest
@@ -69,7 +69,7 @@ The wheel bundles the native uniffi core for x86_64/aarch64 on Linux, macOS, and
 so no separate source or binaries are needed.
 
 At startup the bridge compares the installed distribution version against `SDK_VERSION` in
-`crates/python-bridge/src/config.rs` and prints a warning on mismatch (override the expected
+`crates/op-sdk-rust-bridge/src/config.rs` and prints a warning on mismatch (override the expected
 version with `OP_SDK_REQUIRED_VERSION`). To import an uninstalled source checkout instead,
 set `OP_SDK_PYTHON_PATH` to its `src` directory.
 
@@ -125,7 +125,7 @@ make install SDK_VERSION=0.5.0 VENV=.venv
 ## Publishing
 
 The crates reference each other by version, so they publish in order. `make publish`
-runs the quality gate first, then publishes `op-shared`, `python-bridge`, and
+runs the quality gate first, then publishes `op-sdk-rust-shared`, `op-sdk-rust-bridge`, and
 `op-sdk-rust` in sequence. Before the first release:
 
 ```bash
@@ -134,10 +134,10 @@ cargo login
 ```
 
 Bump the version in `Cargo.toml` (`[workspace.package].version`) before publishing.
-`make publish-dry` only packages `op-shared` by default, because the dependent crates
-cannot resolve `op-shared` from crates.io until it is published. Check the others with
-`make publish-dry PUBLISH_DRY_CRATES="op-shared python-bridge op-sdk-rust"` once
-`op-shared` is live.
+`make publish-dry` only packages `op-sdk-rust-shared` by default, because the dependent crates
+cannot resolve `op-sdk-rust-shared` from crates.io until it is published. Check the others with
+`make publish-dry PUBLISH_DRY_CRATES="op-sdk-rust-shared op-sdk-rust-bridge op-sdk-rust"` once
+`op-sdk-rust-shared` is live.
 
 ### Automated release
 
@@ -397,7 +397,7 @@ make codegen
 This runs `scripts/dump_python_surface.py`, `scripts/gen_fixtures.py`, and
 `scripts/gen_rust_types.py` with the venv interpreter, then formats the output. Re-run it
 after installing a newer SDK release, and update `SDK_VERSION` in
-`crates/python-bridge/src/config.rs` to match.
+`crates/op-sdk-rust-bridge/src/config.rs` to match.
 
 `make parity-check` runs codegen and fails when the committed generated files would change,
 so CI catches a stale snapshot.

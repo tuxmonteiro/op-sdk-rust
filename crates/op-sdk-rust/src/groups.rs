@@ -2,9 +2,9 @@
 
 use std::sync::Arc;
 
-use op_shared::types::{Group, GroupGetParams};
-use op_shared::{Error, Result};
-use python_bridge::Bridge;
+use op_sdk_rust_bridge::Bridge;
+use op_sdk_rust_shared::types::{Group, GroupGetParams};
+use op_sdk_rust_shared::{Error, Result};
 use serde_json::json;
 
 /// Groups operations (`client.groups`).

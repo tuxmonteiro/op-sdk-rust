@@ -12,7 +12,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let token = std::env::var("OP_SERVICE_ACCOUNT_TOKEN")?;
     let client = Client::builder()
         .auth(Auth::ServiceAccount(token))
-        .integration("op-sdk-rust-probe", "1.0.0")
+        .integration("op-sdk-rust-probe", "1.0.1")
         .build()
         .await?;
 

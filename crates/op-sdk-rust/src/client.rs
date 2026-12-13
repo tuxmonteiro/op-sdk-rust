@@ -2,8 +2,8 @@
 
 use std::sync::Arc;
 
-use op_shared::{Error, Result};
-use python_bridge::{Auth as BridgeAuth, Bridge, BridgeConfig};
+use op_sdk_rust_bridge::{Auth as BridgeAuth, Bridge, BridgeConfig};
+use op_sdk_rust_shared::{Error, Result};
 use serde_json::Value;
 
 use crate::environments::Environments;
@@ -138,7 +138,7 @@ impl Client {
 /// Shared invocation helper used by every sub-client.
 pub(crate) async fn invoke(bridge: &Bridge, operation: &str, parameters: Value) -> Result<Value> {
     let result = bridge
-        .invoke(python_bridge::Operation::new(operation, parameters))
+        .invoke(op_sdk_rust_bridge::Operation::new(operation, parameters))
         .await?;
     parse_result(result)
 }
@@ -150,12 +150,14 @@ pub(crate) async fn invoke_stateless(
     parameters: Value,
 ) -> Result<Value> {
     let result = bridge
-        .invoke(python_bridge::Operation::stateless(operation, parameters))
+        .invoke(op_sdk_rust_bridge::Operation::stateless(
+            operation, parameters,
+        ))
         .await?;
     parse_result(result)
 }
 
-fn parse_result(result: python_bridge::OperationResult) -> Result<Value> {
+fn parse_result(result: op_sdk_rust_bridge::OperationResult) -> Result<Value> {
     // Void operations (delete, archive, validate) return an empty string from the core;
     // Python's sub-clients discard it without parsing. Mirror that: an empty response is
     // `null`.
@@ -169,8 +171,8 @@ fn parse_result(result: python_bridge::OperationResult) -> Result<Value> {
 mod tests {
     use super::*;
 
-    fn result(json: &str) -> python_bridge::OperationResult {
-        python_bridge::OperationResult {
+    fn result(json: &str) -> op_sdk_rust_bridge::OperationResult {
+        op_sdk_rust_bridge::OperationResult {
             json: json.to_string(),
         }
     }

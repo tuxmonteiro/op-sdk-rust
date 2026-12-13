@@ -18,7 +18,7 @@ use std::collections::HashMap;
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
-use op_shared::Error;
+use op_sdk_rust_shared::Error;
 
 /// A cached secret and the instant it stops being usable as a fallback.
 #[derive(Debug, Clone)]

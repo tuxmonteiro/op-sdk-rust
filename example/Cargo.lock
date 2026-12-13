@@ -138,7 +138,7 @@ checksum = "1aaf95b3e5c8f23aa320147307562d361db0ae0d51242340f558153b4eb2439b"
 
 [[package]]
 name = "env-secrets-example"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -245,11 +245,11 @@ checksum = "384b8ab6d37215f3c5301a95a4accb5d64aa607f1fcb26a11b5303878451b4fe"
 
 [[package]]
 name = "op-sdk-rust"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "async-trait",
- "op-shared",
- "python-bridge",
+ "op-sdk-rust-bridge",
+ "op-sdk-rust-shared",
  "serde",
  "serde_json",
  "thiserror",
@@ -257,8 +257,20 @@ dependencies = [
 ]
 
 [[package]]
-name = "op-shared"
-version = "1.0.0"
+name = "op-sdk-rust-bridge"
+version = "1.0.1"
+dependencies = [
+ "op-sdk-rust-shared",
+ "pyo3",
+ "serde",
+ "serde_json",
+ "thiserror",
+ "tokio",
+]
+
+[[package]]
+name = "op-sdk-rust-shared"
+version = "1.0.1"
 dependencies = [
  "serde",
  "serde_json",
@@ -341,18 +353,6 @@ dependencies = [
  "proc-macro2",
  "quote",
  "syn 2.0.119",
-]
-
-[[package]]
-name = "python-bridge"
-version = "1.0.0"
-dependencies = [
- "op-shared",
- "pyo3",
- "serde",
- "serde_json",
- "thiserror",
- "tokio",
 ]
 
 [[package]]
