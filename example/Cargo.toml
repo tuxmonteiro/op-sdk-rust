@@ -3,7 +3,7 @@ name = "env-secrets-example"
 description = "Example Rust app that loads configuration from 1Password Environments"
 version = "0.1.0"
 edition = "2021"
-rust-version = "1.76"
+rust-version = "1.100.1"
 license = "MIT"
 publish = false
 
@@ -11,7 +11,7 @@ publish = false
 [workspace]
 
 [dependencies]
-op-sdk-rust = { path = "../crates/op-sdk-rust" }
+op-sdk-rust = { version = "0.1.0", path = "../crates/op-sdk-rust" }
 anyhow = "1"
 async-trait = "0.1"
 clap = { version = "4", features = ["derive", "env"] }

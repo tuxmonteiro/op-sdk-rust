@@ -24,6 +24,9 @@ help:
 	@echo "  make fmt-check      Check formatting"
 	@echo "  make lint           Run clippy with warnings as errors"
 	@echo "  make check          fmt-check + lint + test-offline"
+	@echo "  make audit          cargo audit (RustSec vulnerabilities)"
+	@echo "  make deny           cargo deny check (advisories, licenses, bans, sources)"
+	@echo "  make security       audit + deny"
 	@echo "  make doc            Build the documentation"
 	@echo "  make codegen        Regenerate manifest, fixtures and Rust types"
 	@echo "  make example        Run the usage example (needs a token)"
@@ -74,6 +77,19 @@ fmt-check:
 .PHONY: lint
 lint:
 	$(PYO3_PYTHON_ENV) $(CARGO) clippy --workspace --all-targets -- -D warnings
+
+.PHONY: deny
+deny:
+	$(CARGO) deny check
+
+.PHONY: audit
+audit:
+	$(CARGO) audit
+
+# Dependency checks need network access to refresh the advisory database and the
+# crates.io index, so they are separate from `check`.
+.PHONY: security
+security: audit deny
 
 .PHONY: check
 check: fmt-check lint test-offline

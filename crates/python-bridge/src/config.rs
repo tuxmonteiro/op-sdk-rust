@@ -21,6 +21,30 @@ pub const SDK_VERSION: &str = "0.5.0";
 /// Distribution name on PyPI.
 pub const SDK_DISTRIBUTION: &str = "onepassword-sdk";
 
+/// Linux CPU architectures the SDK ships native libraries for.
+///
+/// Matched against `platform.machine()` as reported by the embedded interpreter:
+/// `x86_64` (also `amd64`) and `aarch64` (also `arm64`).
+pub const SUPPORTED_ARCHES: &[&str] = &["x86_64", "amd64", "aarch64", "arm64"];
+
+/// Return the current architecture if the bundled SDK can run on it.
+///
+/// Returns `Err` with the observed architecture when it is not supported, so the
+/// caller can report a clear message instead of a Python traceback.
+///
+/// # Errors
+///
+/// Returns the machine architecture string when it is not one of
+/// [`SUPPORTED_ARCHES`].
+pub fn check_architecture(machine: &str) -> Result<(), String> {
+    let normalized = machine.to_ascii_lowercase();
+    if SUPPORTED_ARCHES.contains(&normalized.as_str()) {
+        Ok(())
+    } else {
+        Err(machine.to_string())
+    }
+}
+
 /// How the bridge should locate the Python SDK.
 #[derive(Debug, Clone)]
 pub struct BridgeConfig {
@@ -152,5 +176,30 @@ mod tests {
     fn default_and_explicit_interpreter_are_independent() {
         let config = BridgeConfig::default();
         assert!(config.interpreter.is_none());
+    }
+
+    #[test]
+    fn supports_both_linux_architectures() {
+        assert_eq!(check_architecture("x86_64"), Ok(()));
+        assert_eq!(check_architecture("amd64"), Ok(()));
+        assert_eq!(check_architecture("aarch64"), Ok(()));
+        assert_eq!(check_architecture("arm64"), Ok(()));
+    }
+
+    #[test]
+    fn architecture_check_is_case_insensitive() {
+        assert_eq!(check_architecture("AArch64"), Ok(()));
+        assert_eq!(check_architecture("X86_64"), Ok(()));
+    }
+
+    #[test]
+    fn rejects_unsupported_architectures() {
+        for machine in ["i686", "riscv64", "powerpc64", "s390x"] {
+            assert_eq!(
+                check_architecture(machine),
+                Err(machine.to_string()),
+                "{machine} must be rejected"
+            );
+        }
     }
 }

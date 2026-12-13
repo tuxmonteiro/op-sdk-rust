@@ -1,0 +1,239 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+  RUSTFLAGS: "-D warnings"
+  # The crate embeds CPython, so every job needs an interpreter built with the same
+  # version CPython it will import at runtime.
+  PYTHON_VERSION: "3.12"
+  SDK_VERSION: "0.5.0"
+
+jobs:
+  quality:
+    name: Build and test (linux)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust 1.100.1
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: "1.100.1"
+          components: rustfmt, clippy
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Install Python and the SDK
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install onepassword-sdk
+        run: |
+          python -m venv .venv
+          .venv/bin/pip install --upgrade pip
+          .venv/bin/pip install "onepassword-sdk==${SDK_VERSION}" pytest pytest-asyncio
+
+      - name: Environment for embedded Python
+        run: |
+          echo "PYO3_PYTHON=$GITHUB_WORKSPACE/.venv/bin/python" >> "$GITHUB_ENV"
+          echo "VIRTUAL_ENV=$GITHUB_WORKSPACE/.venv" >> "$GITHUB_ENV"
+
+      - name: Format
+        run: cargo fmt --all -- --check
+
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: Test
+        run: cargo test --workspace
+
+      - name: Example unit tests
+        run: cargo test --manifest-path example/Cargo.toml
+
+      - name: Generated files are current
+        run: |
+          make codegen
+          git diff --exit-code -- tests/parity/manifest.json crates/op-shared/src/types.rs crates/op-sdk-rust/tests/fixtures
+
+  arm64:
+    name: Build and test (linux arm64)
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust 1.100.1
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: "1.100.1"
+          components: clippy
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Install Python and the SDK
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install onepassword-sdk
+        run: |
+          python -m venv .venv
+          .venv/bin/pip install --upgrade pip
+          .venv/bin/pip install "onepassword-sdk==${SDK_VERSION}" pytest pytest-asyncio
+
+      - name: Environment for embedded Python
+        run: |
+          echo "PYO3_PYTHON=$GITHUB_WORKSPACE/.venv/bin/python" >> "$GITHUB_ENV"
+          echo "VIRTUAL_ENV=$GITHUB_WORKSPACE/.venv" >> "$GITHUB_ENV"
+
+      - name: Confirm the runner is aarch64
+        run: |
+          test "$(uname -m)" = "aarch64" || { echo "expected aarch64, got $(uname -m)"; exit 1; }
+          .venv/bin/python -c "import platform; print(platform.machine())"
+
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: Test
+        run: cargo test --workspace
+
+      - name: Example unit tests
+        run: cargo test --manifest-path example/Cargo.toml
+
+  security:
+    name: Dependency audit (linux)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust 1.100.1
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: "1.100.1"
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Install cargo-audit and cargo-deny
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-audit,cargo-deny
+
+      - name: Vulnerabilities
+        run: cargo audit
+
+      - name: Policy
+        run: cargo deny check
+
+  live:
+    name: Live tests (linux)
+    runs-on: ubuntu-latest
+    # Main branch only, so pull requests never use the account's API quota.
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust 1.100.1
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: "1.100.1"
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Install Python and the SDK
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install onepassword-sdk
+        run: |
+          python -m venv .venv
+          .venv/bin/pip install --upgrade pip
+          .venv/bin/pip install "onepassword-sdk==${SDK_VERSION}"
+
+      - name: Live tests
+        env:
+          PYO3_PYTHON: ${{ github.workspace }}/.venv/bin/python
+          VIRTUAL_ENV: ${{ github.workspace }}/.venv
+          OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
+        run: |
+          if [ -z "$OP_SERVICE_ACCOUNT_TOKEN" ]; then
+            echo "OP_SERVICE_ACCOUNT_TOKEN is not set; live tests skip."
+            exit 0
+          fi
+          cargo test -p op-sdk-rust --test live -- --test-threads=1
+          OP_LIVE_TESTS=1 cargo test -p op-sdk-rust --test live_cache -- --test-threads=1
+
+  publish:
+    name: Publish to crates.io
+    needs: [quality, arm64, security]
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust 1.100.1
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: "1.100.1"
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Install Python and the SDK
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install onepassword-sdk
+        run: |
+          python -m venv .venv
+          .venv/bin/pip install --upgrade pip
+          .venv/bin/pip install "onepassword-sdk==${SDK_VERSION}"
+
+      - name: Tag matches crate version
+        run: |
+          version=$(python - <<'PY'
+          import tomllib
+          with open("Cargo.toml", "rb") as fh:
+              print(tomllib.load(fh)["workspace"]["package"]["version"])
+          PY
+          )
+          tag="${GITHUB_REF_NAME#v}"
+          if [ "$version" != "$tag" ]; then
+            echo "tag $GITHUB_REF_NAME does not match workspace version $version"
+            exit 1
+          fi
+          echo "publishing $version"
+
+      - name: Package check
+        run: |
+          cargo package -p op-shared
+
+      - name: Publish crates in dependency order
+        env:
+          PYO3_PYTHON: ${{ github.workspace }}/.venv/bin/python
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+        run: |
+          set -euo pipefail
+          for crate in op-shared python-bridge op-sdk-rust; do
+            echo "== publishing $crate =="
+            cargo publish -p "$crate"
+            if [ "$crate" != "op-sdk-rust" ]; then
+              # The index needs a moment before a dependent can resolve the new version.
+              sleep 30
+            fi
+          done

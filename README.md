@@ -78,7 +78,7 @@ update `SDK_VERSION` in `config.rs`.
 
 ## Requirements
 
-- Rust (stable) with Cargo
+- Rust 1.100.1 or newer, on Linux (x86_64 or aarch64)
 - Python 3.9+ with development headers (runtime for the embedded SDK)
 - The `onepassword-sdk` distribution (see above)
 - 1Password credentials: a service account token, or the desktop app with `DesktopAuth`
@@ -138,6 +138,53 @@ Bump the version in `Cargo.toml` (`[workspace.package].version`) before publishi
 cannot resolve `op-shared` from crates.io until it is published. Check the others with
 `make publish-dry PUBLISH_DRY_CRATES="op-shared python-bridge op-sdk-rust"` once
 `op-shared` is live.
+
+### Automated release
+
+`.github/workflows/ci.yml` runs on every push and pull request:
+
+| Job | Runs |
+|-----|------|
+| `quality` | fmt, clippy, workspace tests, example tests, codegen-drift check |
+| `arm64` | clippy and tests on a native aarch64 runner |
+| `security` | `cargo audit` for vulnerabilities, `cargo deny check` for policy |
+| `live` | live-account tests, main branch only, skipped without a token |
+| `publish` | on a `v*` tag, publishes the crates in dependency order |
+
+Every job runs on Linux with Rust 1.100.1: `ubuntu-latest` (x86_64) for most, and
+`ubuntu-24.04-arm` for the arm64 job. Nothing here targets macOS or Windows.
+
+## Architectures
+
+Linux x86_64 and aarch64 are both supported. The SDK ships native libraries for both
+(`manylinux_2_32_x86_64` and `manylinux_2_32_aarch64` wheels), and the bridge checks the
+host architecture before starting the interpreter:
+
+- `x86_64` / `amd64` and `aarch64` / `arm64` are accepted.
+- Anything else fails with `Error::UnsupportedPlatform`, naming the architecture.
+
+CI runs the full test suite natively on both architectures, so arm64 is verified rather
+than cross-compiled. A cross build also works:
+
+```bash
+PYO3_CROSS=1 PYO3_CROSS_PYTHON_VERSION=3.12 \
+  cargo check --workspace --target aarch64-unknown-linux-gnu
+```
+
+Publishing needs two repository secrets:
+
+- `CARGO_REGISTRY_TOKEN` - a crates.io API token with publish scope.
+- `OP_SERVICE_ACCOUNT_TOKEN` - optional; enables the live test job.
+
+To release: bump `[workspace.package].version` in `Cargo.toml`, commit, then push a
+matching tag:
+
+```bash
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+The publish job refuses to run when the tag does not match the workspace version.
 
 ## Usage
 

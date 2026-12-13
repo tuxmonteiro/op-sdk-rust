@@ -22,6 +22,12 @@ pub enum BridgeError {
     #[error("1Password Python SDK not found: {0}")]
     SdkNotFound(String),
 
+    /// The host architecture has no bundled native SDK library.
+    #[error(
+        "unsupported architecture: {0}; the SDK ships native libraries for x86_64 and aarch64"
+    )]
+    UnsupportedPlatform(String),
+
     /// Authentication failed while starting the client.
     #[error("{kind}: {message}")]
     Sdk {
@@ -63,6 +69,9 @@ impl From<BridgeError> for op_shared::Error {
             },
             BridgeError::MessageTooLarge { limit, actual } => {
                 op_shared::Error::MessageTooLarge { limit, actual }
+            }
+            BridgeError::UnsupportedPlatform(machine) => {
+                op_shared::Error::UnsupportedPlatform(machine)
             }
             BridgeError::Json(err) => op_shared::Error::Json(err),
             other => op_shared::Error::Python {
@@ -140,6 +149,15 @@ mod tests {
                 actual: 20
             }
         ));
+    }
+
+    #[test]
+    fn unsupported_platform_is_preserved() {
+        let err = op_shared::Error::from(BridgeError::UnsupportedPlatform("riscv64".into()));
+        match err {
+            op_shared::Error::UnsupportedPlatform(machine) => assert_eq!(machine, "riscv64"),
+            other => panic!("unexpected: {other:?}"),
+        }
     }
 
     #[test]

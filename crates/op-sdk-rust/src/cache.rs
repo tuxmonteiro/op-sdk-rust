@@ -145,11 +145,12 @@ impl SecretCache {
             | Error::DesktopSessionExpired { .. }
             | Error::NotFound { .. }
             | Error::MessageTooLarge { .. }
+            | Error::UnsupportedPlatform(_)
             | Error::Json(_)
             | Error::UnexpectedResponse(_) => false,
-            // Transport, Python runtime, platform and generic SDK failures all mean
-            // the value could not be fetched from a healthy service.
-            Error::Sdk { .. } | Error::Python { .. } | Error::UnsupportedPlatform(_) => true,
+            // Transport and Python runtime failures mean the value could not be
+            // fetched right now, so a cached value is the correct fallback.
+            Error::Sdk { .. } | Error::Python { .. } => true,
         }
     }
 }
@@ -259,6 +260,13 @@ mod tests {
         let err = Error::AuthExpired {
             message: "expired".into(),
         };
+        assert!(!SecretCache::is_availability_failure(&err));
+    }
+
+    #[test]
+    fn unsupported_platform_is_not_an_availability_failure() {
+        // A wrong CPU cannot be fixed by waiting; a cached value would hide it.
+        let err = Error::UnsupportedPlatform("riscv64".into());
         assert!(!SecretCache::is_availability_failure(&err));
     }
 

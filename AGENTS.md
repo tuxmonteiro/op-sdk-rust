@@ -116,7 +116,11 @@ Run and pass before claiming work complete:
 ```bash
 make check     # fmt-check + clippy -D warnings + offline tests
 make test      # all tests, including the live-account suite when a token is set
+make security  # cargo audit + cargo deny check
 ```
+
+`make security` needs network access to refresh the advisory database, so it is not part
+of `make check`. CI runs it in its own job and blocks publishing on it.
 
 To run the underlying commands directly:
 
@@ -195,10 +199,17 @@ same operations and need `OP_SERVICE_ACCOUNT_TOKEN`.
 
 ### Platform constraints (inherited by the Rust crate)
 
+- Rust 1.100.1 or newer; this project targets Linux (x86_64 and aarch64) only
 - Python >= 3.9 (upstream CI covers 3.10-3.13), `pydantic>=2.5`
 - Linux: `libssl` 3, `glibc` >= 2.32
 - Prebuilt native libs exist only for `x86_64` and `aarch64`; `setup.py` selects them via
   `platform.machine()` overridden by `PYTHON_MACHINE_PLATFORM` / `PYTHON_OS_PLATFORM`
+
+Architecture support: `crates/python-bridge/src/config.rs` holds `SUPPORTED_ARCHES` and
+`check_architecture`, called from `Bridge::new` before the interpreter starts. Other
+architectures fail with `Error::UnsupportedPlatform`. CI runs the suite natively on both
+x86_64 and aarch64 (`ubuntu-24.04-arm`). `UnsupportedPlatform` is never treated as an
+outage by the secret cache: a wrong CPU is permanent, so a cached value must not hide it.
 
 ## Secret cache
 

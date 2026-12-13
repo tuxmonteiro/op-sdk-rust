@@ -53,6 +53,12 @@ impl Bridge {
     /// Returns an error when the thread cannot start, CPython fails to initialize,
     /// or the `onepassword-sdk` package cannot be imported.
     pub fn new(config: BridgeConfig) -> Result<Self> {
+        // Check the host architecture before starting the interpreter. The SDK ships
+        // native libraries for x86_64 and aarch64 only; anything else must fail with a
+        // clear message rather than a Python ImportError deep in the core.
+        crate::config::check_architecture(std::env::consts::ARCH)
+            .map_err(BridgeError::UnsupportedPlatform)?;
+
         let sdk_src = config.resolve_sdk_src().map_err(BridgeError::SdkNotFound)?;
         let (tx, rx) = sync_channel(64);
         let (ready_tx, ready_rx) = std::sync::mpsc::channel();
