@@ -35,9 +35,15 @@ pub fn check(name: &str, value: serde_json::Value) -> bool {
         "ItemShareParams" => roundtrip::<ItemShareParams>(value),
         "ItemUpdateFailureReasonInternal" => roundtrip::<ItemUpdateFailureReason>(value),
         "ItemUpdateFailureReasonItemNotFound" => roundtrip::<ItemUpdateFailureReason>(value),
-        "ItemUpdateFailureReasonItemStatusFileNotFound" => roundtrip::<ItemUpdateFailureReason>(value),
-        "ItemUpdateFailureReasonItemStatusIncorrectItemVersion" => roundtrip::<ItemUpdateFailureReason>(value),
-        "ItemUpdateFailureReasonItemStatusPermissionError" => roundtrip::<ItemUpdateFailureReason>(value),
+        "ItemUpdateFailureReasonItemStatusFileNotFound" => {
+            roundtrip::<ItemUpdateFailureReason>(value)
+        }
+        "ItemUpdateFailureReasonItemStatusIncorrectItemVersion" => {
+            roundtrip::<ItemUpdateFailureReason>(value)
+        }
+        "ItemUpdateFailureReasonItemStatusPermissionError" => {
+            roundtrip::<ItemUpdateFailureReason>(value)
+        }
         "ItemUpdateFailureReasonItemStatusTooBig" => roundtrip::<ItemUpdateFailureReason>(value),
         "ItemUpdateFailureReasonItemValidationError" => roundtrip::<ItemUpdateFailureReason>(value),
         "ItemsDeleteAllResponse" => roundtrip::<ItemsDeleteAllResponse>(value),
@@ -54,8 +60,12 @@ pub fn check(name: &str, value: serde_json::Value) -> bool {
         "PasswordRecipeRandomInner" => roundtrip::<PasswordRecipeRandomInner>(value),
         "ResolveAllResponse" => roundtrip::<ResolveAllResponse>(value),
         "ResolveReferenceErrorFieldNotFound" => roundtrip::<ResolveReferenceError>(value),
-        "ResolveReferenceErrorIncompatibleSshKeyQueryParameterField" => roundtrip::<ResolveReferenceError>(value),
-        "ResolveReferenceErrorIncompatibleTOTPQueryParameterField" => roundtrip::<ResolveReferenceError>(value),
+        "ResolveReferenceErrorIncompatibleSshKeyQueryParameterField" => {
+            roundtrip::<ResolveReferenceError>(value)
+        }
+        "ResolveReferenceErrorIncompatibleTOTPQueryParameterField" => {
+            roundtrip::<ResolveReferenceError>(value)
+        }
         "ResolveReferenceErrorItemNotFound" => roundtrip::<ResolveReferenceError>(value),
         "ResolveReferenceErrorNoMatchingSections" => roundtrip::<ResolveReferenceError>(value),
         "ResolveReferenceErrorOther" => roundtrip::<ResolveReferenceError>(value),
@@ -64,8 +74,12 @@ pub fn check(name: &str, value: serde_json::Value) -> bool {
         "ResolveReferenceErrorTooManyItems" => roundtrip::<ResolveReferenceError>(value),
         "ResolveReferenceErrorTooManyMatchingFields" => roundtrip::<ResolveReferenceError>(value),
         "ResolveReferenceErrorTooManyVaults" => roundtrip::<ResolveReferenceError>(value),
-        "ResolveReferenceErrorUnableToFormatPrivateKeyToOpenSsh" => roundtrip::<ResolveReferenceError>(value),
-        "ResolveReferenceErrorUnableToGenerateTotpCode" => roundtrip::<ResolveReferenceError>(value),
+        "ResolveReferenceErrorUnableToFormatPrivateKeyToOpenSsh" => {
+            roundtrip::<ResolveReferenceError>(value)
+        }
+        "ResolveReferenceErrorUnableToGenerateTotpCode" => {
+            roundtrip::<ResolveReferenceError>(value)
+        }
         "ResolveReferenceErrorUnableToParsePrivateKey" => roundtrip::<ResolveReferenceError>(value),
         "ResolveReferenceErrorUnsupportedFileFormat" => roundtrip::<ResolveReferenceError>(value),
         "ResolveReferenceErrorVaultNotFound" => roundtrip::<ResolveReferenceError>(value),
