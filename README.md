@@ -1,8 +1,8 @@
 # 1Password Rust SDK
 
-A Rust crate wrapping the official 1Password Python SDK. The Python source lives in the
-[`python/`](python/) directory, and [PyO3](https://pyo3.rs/) is used to import and call it
-from Rust.
+A Rust crate wrapping the official 1Password Python SDK. The bridge runs on
+[PyO3](https://pyo3.rs/) and imports the installed `onepassword-sdk` distribution (pinned to
+`0.5.0`) from the interpreter. No source copy of the Python SDK is kept in this repository.
 
 ## Objective: complete API coverage
 
@@ -26,7 +26,7 @@ functionality through a typed, idiomatic Rust API:
 +----------------------+
 |  PyO3 boundary       |  <- one interpreter-owning thread + asyncio
 +----------------------+
-|  python/             |  <- vendored 1Password Python SDK source
+|  onepassword-sdk     |  <- installed PyPI distribution (native core)
 +----------------------+
 |  1Password           |  <- uniffi core / desktop IPC
 +----------------------+
@@ -45,39 +45,94 @@ crates/python-bridge/    PyO3 interpreter thread, transport, invocation envelope
 crates/op-sdk-rust/      Client aggregate: secrets, items, vaults, environments, groups
 scripts/                 Codegen: Python surface manifest, fixtures, Rust types
 tests/parity/            Generated operation manifest
-python/                  Vendored 1Password Python SDK (read-only reference)
+example/                 Standalone app loading secrets from 1Password Environments
 ```
+
+The [`example/`](example/) directory holds a complete application that loads its
+configuration from a 1Password Environment. It is a separate project (not a workspace
+member) with its own [README](example/README.md).
+
+## Python SDK dependency
+
+The bridge imports `onepassword` from the interpreter's installed `onepassword-sdk`
+distribution. Install the version the generated types mirror (`0.5.0`):
+
+```bash
+uv pip install "onepassword-sdk==0.5.0"
+```
+
+The wheel bundles the native uniffi core for x86_64/aarch64 on Linux, macOS, and Windows,
+so no separate source or binaries are needed.
+
+At startup the bridge compares the installed distribution version against `SDK_VERSION` in
+`crates/python-bridge/src/config.rs` and prints a warning on mismatch (override the expected
+version with `OP_SDK_REQUIRED_VERSION`). To import an uninstalled source checkout instead,
+set `OP_SDK_PYTHON_PATH` to its `src` directory.
+
+To upgrade the SDK: install the new version, re-run the [Codegen](#codegen) commands, and
+update `SDK_VERSION` in `config.rs`.
 
 ## Requirements
 
 - Rust (stable) with Cargo
 - Python 3.9+ with development headers (runtime for the embedded SDK)
-- `pydantic>=2.5` in the interpreter used at runtime
+- The `onepassword-sdk` distribution (see above)
 - 1Password credentials: a service account token, or the desktop app with `DesktopAuth`
 
 ## Build and test
 
-The interpreter is selected at build time via `PYO3_PYTHON`. In this repository a `uv`
-virtualenv is used:
+Everything goes through the `Makefile`, which sets `PYO3_PYTHON` to the local uv virtualenv:
 
 ```bash
-uv venv .venv
-. .venv/bin/activate
-uv pip install pydantic pytest pytest-asyncio
-
-PYO3_PYTHON="$PWD/.venv/bin/python" cargo build --workspace
-PYO3_PYTHON="$PWD/.venv/bin/python" cargo test --workspace
+make install       # create .venv, install onepassword-sdk and dev tools
+make build         # cargo build --workspace
+make test          # all tests (live tests skip without a token)
+make check         # fmt-check + clippy -D warnings + offline tests
 ```
 
-Quality gate:
+Full target list:
+
+| Target | Action |
+|--------|--------|
+| `make install` | Create `.venv`, install `onepassword-sdk==0.5.0`, pytest, pytest-asyncio |
+| `make build` | Build the workspace |
+| `make test` | Run every test; live tests need `OP_SERVICE_ACCOUNT_TOKEN` |
+| `make test-live` | Run only the live-account suite, single-threaded |
+| `make test-offline` | Run only the tests that need no account |
+| `make fmt` / `make fmt-check` | Format / verify formatting |
+| `make lint` | `cargo clippy --workspace --all-targets -- -D warnings` |
+| `make check` | `fmt-check` + `lint` + `test-offline` |
+| `make doc` | Build the workspace documentation |
+| `make codegen` | Regenerate the operation manifest, fixtures, and Rust types |
+| `make parity-check` | Run codegen, then fail if any generated file changed |
+| `make example` | Run `crates/op-sdk-rust/examples/usage.rs` |
+| `make coverage` | Run the suite under llvm coverage and print the table |
+| `make publish-dry` | `cargo package` the crate(s) without uploading |
+| `make publish` | Publish crates to crates.io in dependency order |
+| `make clean` / `make clean-all` | Remove build output / also the venv |
+
+Override the virtualenv or SDK version when needed:
 
 ```bash
-cargo fmt --all -- --check
-PYO3_PYTHON="$PWD/.venv/bin/python" cargo clippy --workspace --all-targets -- -D warnings
+make install SDK_VERSION=0.5.0 VENV=.venv
 ```
 
-At runtime the SDK sources are resolved from `OP_SDK_PYTHON_PATH`, then the vendored
-checkout, then an installed `onepassword-sdk` distribution.
+## Publishing
+
+The crates reference each other by version, so they publish in order. `make publish`
+runs the quality gate first, then publishes `op-shared`, `python-bridge`, and
+`op-sdk-rust` in sequence. Before the first release:
+
+```bash
+# one-time: authenticate with crates.io
+cargo login
+```
+
+Bump the version in `Cargo.toml` (`[workspace.package].version`) before publishing.
+`make publish-dry` only packages `op-shared` by default, because the dependent crates
+cannot resolve `op-shared` from crates.io until it is published. Check the others with
+`make publish-dry PUBLISH_DRY_CRATES="op-shared python-bridge op-sdk-rust"` once
+`op-shared` is live.
 
 ## Usage
 
@@ -280,34 +335,43 @@ async fn local_only(client: &Client) -> Result<()> {
 
 ## Codegen
 
-`types.rs`, the fixture registry and the parity manifest are generated from the vendored
+`types.rs`, the fixture registry and the parity manifest are generated from the installed
 SDK, not hand-written:
 
 ```bash
-PYTHONPATH=python/onepassword-sdk-python/src python scripts/dump_python_surface.py > tests/parity/manifest.json
-PYTHONPATH=python/onepassword-sdk-python/src python scripts/gen_fixtures.py crates/op-sdk-rust/tests/fixtures
-PYTHONPATH=python/onepassword-sdk-python/src python scripts/gen_rust_types.py
+make codegen
 ```
 
-Re-run all three after replacing `python/` with a newer upstream release.
+This runs `scripts/dump_python_surface.py`, `scripts/gen_fixtures.py`, and
+`scripts/gen_rust_types.py` with the venv interpreter, then formats the output. Re-run it
+after installing a newer SDK release, and update `SDK_VERSION` in
+`crates/python-bridge/src/config.rs` to match.
+
+`make parity-check` runs codegen and fails when the committed generated files would change,
+so CI catches a stale snapshot.
 
 ## Status
 
 Working: all 41 Python SDK operations bound, the full `types.py` data model mirrored and
 round-trip tested against Python-generated fixtures, interpreter bridge, both transports,
-typed error mapping, and the 50 MiB message guard. Live-account integration tests are gated
-on `OP_SERVICE_ACCOUNT_TOKEN`.
+typed error mapping, and the 50 MiB message guard. Every operation returns a typed value;
+none return `serde_json::Value`. Live-account integration tests cover all five sub-clients
+and are gated on `OP_SERVICE_ACCOUNT_TOKEN`.
+
+Known limit: item sharing and group permission management require account permissions that
+a Service Account usually lacks. Those calls are type-checked and covered by tests that
+assert the request is well formed, but a successful round trip needs a privileged token.
 
 ## Roadmap
 
-- [x] Vendor the 1Password Python SDK into `python/`
+- [x] Run on the installed `onepassword-sdk` distribution through PyO3
 - [x] Rust workspace skeleton: errors, config, codegen
 - [x] PyO3 boundary (interpreter bootstrap, invocation envelope, type conversion)
 - [x] Full API parity: every Python SDK entry point bound in Rust
 - [x] Parity gate and fixture round-trip tests
-- [ ] Live-account integration tests across all operations
-- [ ] Conversion of the `Value`-returning share/permission calls into typed models
-- [ ] Examples, docs, publish to crates.io
+- [x] Typed returns for every operation, including share and permission calls
+- [x] Live-account integration tests across all operations
+- [x] Examples (`example/`), docs, and a publish workflow (`make publish`)
 
 ## License
 

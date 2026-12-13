@@ -4,12 +4,31 @@ use std::path::PathBuf;
 
 /// Environment variable that points at a directory containing the `onepassword`
 /// package (i.e. the SDK's `src` directory).
+///
+/// Only needed when the SDK is used from a source checkout. An installed
+/// `onepassword-sdk` distribution is discovered automatically.
 pub const SDK_SRC_DIR_ENV_VAR: &str = "OP_SDK_PYTHON_PATH";
+
+/// Environment variable pinning the required `onepassword-sdk` version.
+///
+/// The bridge warns (it does not fail) when the installed distribution version
+/// differs from this value, because the generated Rust types mirror one release.
+pub const SDK_VERSION_CHECK_ENV_VAR: &str = "OP_SDK_REQUIRED_VERSION";
+
+/// The SDK release the generated Rust types mirror.
+pub const SDK_VERSION: &str = "0.5.0";
+
+/// Distribution name on PyPI.
+pub const SDK_DISTRIBUTION: &str = "onepassword-sdk";
 
 /// How the bridge should locate the Python SDK.
 #[derive(Debug, Clone)]
 pub struct BridgeConfig {
     /// Extra entries prepended to `sys.path`.
+    ///
+    /// Empty by default: the SDK comes from the interpreter's installed
+    /// `onepassword-sdk` distribution. Set `OP_SDK_PYTHON_PATH` (or call
+    /// [`BridgeConfig::with_python_path`]) to import a source checkout instead.
     pub python_path: Vec<PathBuf>,
     /// Optional interpreter path hint, forwarded to `PYO3_PYTHON` at build time.
     /// At runtime this is informational only (the interpreter is already chosen).
@@ -33,46 +52,40 @@ impl BridgeConfig {
         self
     }
 
-    /// Resolve the SDK `src` directory to import from.
+    /// Resolve an explicit SDK source directory to import from, if one was given.
     ///
-    /// Order: `OP_SDK_PYTHON_PATH`, a development checkout next to the crate,
-    /// then an installed distribution on the default interpreter path.
+    /// Returns `Ok(None)` when no explicit path is configured, meaning the bridge
+    /// will import the installed `onepassword-sdk` distribution instead.
     ///
     /// # Errors
     ///
-    /// Returns an error string when no candidate containing `onepassword/` is found.
-    pub fn resolve_sdk_src(&self) -> Result<PathBuf, String> {
+    /// Returns an error string when a configured path does not contain an
+    /// `onepassword` package.
+    pub fn resolve_sdk_src(&self) -> Result<Option<PathBuf>, String> {
         for candidate in &self.python_path {
             if candidate.join("onepassword").is_dir() {
-                return Ok(candidate.clone());
+                return Ok(Some(candidate.clone()));
             }
+        }
+        if self.python_path.is_empty() {
+            return Ok(None);
         }
         Err(format!(
             "no directory containing an `onepassword` package in search path {:?}; \
-             set {SDK_SRC_DIR_ENV_VAR} to the SDK's src directory",
+             install the {SDK_DISTRIBUTION} distribution, or point {SDK_SRC_DIR_ENV_VAR} \
+             at the SDK's src directory",
             self.python_path
         ))
     }
 }
 
 fn default_search_path() -> Vec<PathBuf> {
-    let mut paths = Vec::new();
-    if let Ok(value) = std::env::var(SDK_SRC_DIR_ENV_VAR) {
-        paths.push(PathBuf::from(value));
+    // Only an explicit override is honored at runtime; the default is the installed
+    // distribution, which needs no path entry.
+    match std::env::var(SDK_SRC_DIR_ENV_VAR) {
+        Ok(value) if !value.is_empty() => vec![PathBuf::from(value)],
+        _ => Vec::new(),
     }
-    // Development checkout: <repo>/python/onepassword-sdk-python/src
-    let manifest = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
-    let repo_root = manifest
-        .parent()
-        .and_then(|p| p.parent())
-        .map(std::path::Path::to_path_buf);
-    if let Some(root) = repo_root {
-        let checkout = root.join("python/onepassword-sdk-python/src");
-        if checkout.is_dir() {
-            paths.push(checkout);
-        }
-    }
-    paths
 }
 
 #[cfg(test)]
@@ -111,17 +124,27 @@ mod tests {
             python_path: vec![PathBuf::from("/definitely/missing"), temp.clone()],
             interpreter: None,
         };
-        assert_eq!(config.resolve_sdk_src().ok(), Some(temp.clone()));
+        assert_eq!(config.resolve_sdk_src().ok(), Some(Some(temp.clone())));
         std::fs::remove_dir_all(&temp).ok();
     }
 
     #[test]
-    fn errors_when_no_candidate_has_package() {
+    fn empty_path_means_installed_distribution() {
+        let config = BridgeConfig {
+            python_path: Vec::new(),
+            interpreter: None,
+        };
+        assert_eq!(config.resolve_sdk_src().ok(), Some(None));
+    }
+
+    #[test]
+    fn errors_when_configured_candidate_has_no_package() {
         let config = BridgeConfig {
             python_path: vec![PathBuf::from("/definitely/missing")],
             interpreter: None,
         };
         let err = config.resolve_sdk_src().expect_err("must fail");
+        assert!(err.contains(SDK_DISTRIBUTION), "{err}");
         assert!(err.contains(SDK_SRC_DIR_ENV_VAR), "{err}");
     }
 

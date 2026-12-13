@@ -51,7 +51,7 @@ impl Bridge {
     /// # Errors
     ///
     /// Returns an error when the thread cannot start, CPython fails to initialize,
-    /// or the vendored SDK cannot be imported.
+    /// or the `onepassword-sdk` package cannot be imported.
     pub fn new(config: BridgeConfig) -> Result<Self> {
         let sdk_src = config.resolve_sdk_src().map_err(BridgeError::SdkNotFound)?;
         let (tx, rx) = sync_channel(64);
@@ -126,11 +126,11 @@ impl Drop for Bridge {
 }
 
 fn run_thread(
-    sdk_src: PathBuf,
+    sdk_src: Option<PathBuf>,
     rx: Receiver<Command>,
     ready: std::sync::mpsc::Sender<std::result::Result<(), String>>,
 ) {
-    let initialized = Python::attach(|py| initialize(py, &sdk_src));
+    let initialized = Python::attach(|py| initialize(py, sdk_src.as_deref()));
     if let Err(message) = initialized {
         let _ = ready.send(Err(message));
         return;
@@ -170,18 +170,78 @@ struct State {
     inner: Option<Py<PyAny>>,
 }
 
-/// Initialize CPython, make the SDK importable, and create the event loop.
-fn initialize(py: Python<'_>, sdk_src: &Path) -> std::result::Result<(), String> {
-    py.import("sys")
-        .and_then(|sys| {
-            sys.getattr("path")?
-                .call_method1("insert", (0, sdk_src.to_string_lossy().to_string()))
-        })
-        .and_then(|_| py.import("onepassword"))
-        .and_then(|_| py.import("json"))
-        .and_then(|_| py.import("asyncio"))
-        .map(|_| ())
-        .map_err(|err| format!("{:?}", err))
+/// Resolve the site-packages directory of the active virtualenv, if any.
+///
+/// Reads `VIRTUAL_ENV` and returns the `site-packages` directory inside it. Returns
+/// `None` when the variable is unset or the directory does not exist.
+fn venv_site_packages() -> Option<PathBuf> {
+    let venv = std::env::var_os("VIRTUAL_ENV").map(PathBuf::from)?;
+    let lib = venv.join("lib");
+    let entries = std::fs::read_dir(&lib).ok()?;
+    for entry in entries.flatten() {
+        let candidate = entry.path().join("site-packages");
+        if candidate.is_dir() {
+            return Some(candidate);
+        }
+    }
+    None
+}
+
+/// Read the installed `onepassword-sdk` version via `importlib.metadata`.
+fn installed_version(py: Python<'_>) -> PyResult<String> {
+    py.import("importlib.metadata")?
+        .call_method1("version", (crate::config::SDK_DISTRIBUTION,))?
+        .extract()
+}
+
+/// Initialize CPython and make the SDK importable.
+///
+/// With no explicit source directory the SDK comes from the installed
+/// `onepassword-sdk` distribution. Otherwise `sdk_src` is prepended to `sys.path`.
+fn initialize(py: Python<'_>, sdk_src: Option<&Path>) -> std::result::Result<(), String> {
+    let import = |py: Python<'_>| -> PyResult<()> {
+        // The embedded interpreter does not inherit a virtualenv automatically: CPython
+        // finds site-packages relative to the executable path, and a venv is detected by
+        // the `pyvenv.cfg` next to it. When `VIRTUAL_ENV` is set, add its site-packages
+        // to `sys.path` so the installed distribution is importable regardless of `PATH`.
+        if let Some(venv) = venv_site_packages() {
+            py.import("sys")?
+                .getattr("path")?
+                .call_method1("insert", (0, venv.to_string_lossy().to_string()))?;
+        }
+        if let Some(src) = sdk_src {
+            py.import("sys")?
+                .getattr("path")?
+                .call_method1("insert", (0, src.to_string_lossy().to_string()))?;
+        }
+        py.import("onepassword")?;
+        py.import("json")?;
+        py.import("asyncio")?;
+        Ok(())
+    };
+
+    // Compare the installed distribution against the release the generated types
+    // mirror. A mismatch is not fatal, but it is reported so drift is visible.
+    if let Ok(version) = installed_version(py) {
+        let required = std::env::var(crate::config::SDK_VERSION_CHECK_ENV_VAR)
+            .unwrap_or_else(|_| crate::config::SDK_VERSION.to_string());
+        if version != required {
+            eprintln!(
+                "warning: {dist} {version} is installed but this crate mirrors {required}; \
+                 operation or field drift is possible",
+                dist = crate::config::SDK_DISTRIBUTION,
+            );
+        }
+    }
+
+    import(py).map_err(|err| {
+        format!(
+            "failed to import {dist} (required version {SDK_VERSION}): {err:?}; \
+             install it with `pip install {dist}=={SDK_VERSION}`",
+            dist = crate::config::SDK_DISTRIBUTION,
+            SDK_VERSION = crate::config::SDK_VERSION,
+        )
+    })
 }
 
 impl State {

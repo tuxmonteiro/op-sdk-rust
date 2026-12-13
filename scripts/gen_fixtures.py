@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""Generate JSON fixtures from the vendored 1Password Python SDK's pydantic types.
+"""Generate JSON fixtures from the installed 1Password Python SDK's pydantic types.
 
 For every pydantic model in `onepassword.types`, synthesize an instance and
 serialize it with `model_dump_json(by_alias=True)` - the exact wire shape the core
 produces and Python parses. Rust tests deserialize these and re-serialize them,
 proving the serde model matches the Python SDK.
 
+Requires the `onepassword-sdk` distribution in the active interpreter.
 No network or account access.
 
 Usage:
-    PYTHONPATH=python/onepassword-sdk-python/src \\
-        python scripts/gen_fixtures.py crates/op-sdk-rust/tests/fixtures
+    python scripts/gen_fixtures.py crates/op-sdk-rust/tests/fixtures
 """
 
 from __future__ import annotations

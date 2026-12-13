@@ -23,22 +23,22 @@ their wire shapes are confirmed against a live account.
 ## Environment (verified 2026-12-12)
 
 - Python 3.14.4 (system, `python3-dev` installed), shared `libpython3.14.so`.
-- `uv` 0.13.10; venv at `/workspace/.venv` with `pydantic 2.14.4`, `pytest`, `pytest-asyncio`.
+- `uv` 0.13.10; venv at `/workspace/.venv` with `onepassword-sdk 0.5.0` (brings
+  `pydantic 2.14.4`), `pytest`, `pytest-asyncio`.
 - Rust 1.100.0, cargo 1.100.0.
 - PyO3 0.26 compiles and initializes CPython 3.14 (probe run OK).
-- Vendored SDK imports from `python/onepassword-sdk-python/src` via `PYTHONPATH`.
+- The SDK is imported from the installed `onepassword-sdk` distribution, not a source tree.
 - uniffi core `libop_uniffi_core` (x86_64) loads; a fake token is rejected with a typed
   base64 error, so the native transport works without a live account.
 
 Build-time env: `PYO3_PYTHON=/workspace/.venv/bin/python` and `PATH=/workspace/.venv/bin:$PATH`.
-The SDK `src` path is resolved at runtime (env `OP_SDK_PYTHON_PATH`, else the dev checkout
-`python/onepassword-sdk-python/src`).
+At runtime the bridge imports `onepassword` from the interpreter's site-packages; set
+`OP_SDK_PYTHON_PATH` to use a source checkout instead.
 
 ## Goal
 
-A Rust crate that exposes every public capability of the vendored 1Password Python SDK
-(`python/onepassword-sdk-python/`, v0.5.0) through an idiomatic Rust API, using PyO3 to run
-the Python SDK. Parity is the acceptance bar: 41 operations (1 `Client.authenticate`, 4 secrets,
+A Rust crate that exposes every public capability of the 1Password Python SDK
+(`onepassword-sdk` 0.5.0) through an idiomatic Rust API, using PyO3 to run the Python SDK. Parity is the acceptance bar: 41 operations (1 `Client.authenticate`, 4 secrets,
 16 items incl. files/shares, 9 vaults, 10 environments, 1 groups) and the full `types.py` data
 model (measured: 81 pydantic models, 20 string enums, 6 union aliases).
 
@@ -103,19 +103,18 @@ replicate that in the bridge.
 
 ### D5. Packaging and native libraries (decided)
 
-The vendored tree is 129 MB; crates.io caps a crate at 10 MB, and the native uniffi libs are
+The Python SDK tree is 129 MB; crates.io caps a crate at 10 MB, and the native uniffi libs are
 ~52-78 MB per architecture. Decision: the published crate does **not** embed native libs or
-Python source. Python (`>=3.9`), `pydantic>=2.5`, and the SDK sources are runtime
+Python source. Python (`>=3.9`) and the `onepassword-sdk` distribution are runtime
 prerequisites. Resolution order at runtime:
 
-1. `OP_SDK_PYTHON_PATH` if set,
-2. the vendored `python/onepassword-sdk-python/src` in a dev checkout,
-3. an installed `onepassword-sdk` distribution (import `onepassword` from the venv).
+1. `OP_SDK_PYTHON_PATH` if set (source checkout),
+2. the installed `onepassword-sdk` distribution (import `onepassword` from site-packages).
 
-The native uniffi core (`libop_uniffi_core`) and the desktop IPC lib come with the Python SDK
-sources; the bridge imports `onepassword.lib.<arch>.op_uniffi_core` exactly as Python does.
-Keep the type model and operation registry independent of the transport so a future direct
-uniffi binding stays possible.
+The native uniffi core (`libop_uniffi_core`) ships inside the wheel. The bridge imports
+`onepassword.lib.<arch>.op_uniffi_core` exactly as Python does. Keep the type model and
+operation registry independent of the transport so a future direct uniffi binding stays
+possible.
 
 ## Workspace layout
 
@@ -133,7 +132,7 @@ crates/
   environments/                # Environments API
   groups/                      # Groups API
   op-sdk-rust/                 # Client aggregate, wiring, re-exports
-python/                        # vendored SDK (read-only reference)
+(no Python source tree; onepassword-sdk comes from the venv)
 tests/parity/                  # parity gate: Python surface vs Rust registry
 tests/integration/             # live-account tests
 ```

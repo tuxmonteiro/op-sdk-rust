@@ -118,33 +118,37 @@ impl Vaults {
         &self,
         vault_id: &str,
         group_permissions_list: &[GroupAccess],
-    ) -> Result<serde_json::Value> {
+    ) -> Result<()> {
         let list = serde_json::to_value(group_permissions_list).map_err(Error::Json)?;
         crate::invoke(
             &self.bridge,
             "VaultsGrantGroupPermissions",
             json!({ "vault_id": vault_id, "group_permissions_list": list }),
         )
-        .await
+        .await?;
+        Ok(())
     }
 
     /// Update existing group permissions on a vault.
+    ///
+    /// The vault is identified by the `group_permissions_list` entries; this matches
+    /// the Python SDK's `update_group_permissions(group_permissions_list)`.
     ///
     /// # Errors
     ///
     /// Returns an error when the update is rejected.
     pub async fn update_group_permissions(
         &self,
-        vault_id: &str,
         group_permissions_list: &[GroupAccess],
-    ) -> Result<serde_json::Value> {
+    ) -> Result<()> {
         let list = serde_json::to_value(group_permissions_list).map_err(Error::Json)?;
         crate::invoke(
             &self.bridge,
             "VaultsUpdateGroupPermissions",
-            json!({ "vault_id": vault_id, "group_permissions_list": list }),
+            json!({ "group_permissions_list": list }),
         )
-        .await
+        .await?;
+        Ok(())
     }
 
     /// Revoke a group's access to a vault.

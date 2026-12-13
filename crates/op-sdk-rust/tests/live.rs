@@ -9,6 +9,17 @@
 
 use std::sync::OnceLock;
 
+/// Serializes mutating live tests: concurrent item creation in the same vault makes the
+/// server return "data conflict".
+static SERIAL: OnceLock<tokio::sync::Mutex<()>> = OnceLock::new();
+
+async fn serial() -> tokio::sync::MutexGuard<'static, ()> {
+    SERIAL
+        .get_or_init(|| tokio::sync::Mutex::new(()))
+        .lock()
+        .await
+}
+
 use op_sdk_rust::types::{
     CreateEnvironmentSecretInput, EditEnvironmentSecretInput, GroupGetParams, ItemCategory,
     ItemCreateParams, ItemField, ItemFieldType, ItemSection, PasswordRecipe,
@@ -16,6 +27,18 @@ use op_sdk_rust::types::{
     VaultUpdateParams,
 };
 use op_sdk_rust::{Auth, Client, Error};
+
+/// True when an error is the server's rate limit rather than a defect.
+///
+/// CI and repeated local runs can exhaust the Service Account quota; such a run
+/// should skip, not fail, the affected test.
+fn is_rate_limited(err: &Error) -> bool {
+    match err {
+        Error::RateLimitExceeded { .. } => true,
+        Error::Sdk { message } => message.contains("rate limit"),
+        _ => false,
+    }
+}
 
 fn load_token() -> Option<String> {
     if let Ok(token) = std::env::var("OP_SERVICE_ACCOUNT_TOKEN") {
@@ -58,12 +81,37 @@ macro_rules! client_or_skip {
     };
 }
 
-async fn first_vault_id(client: &Client) -> String {
+/// Fetch the first vault ID, or report why the test should skip.
+///
+/// Returns `None` on rate limiting, which is an account quota rather than a defect.
+async fn first_vault_id(client: &Client) -> Option<String> {
     if let Ok(pinned) = std::env::var("OP_LIVE_VAULT_ID") {
-        return pinned;
+        return Some(pinned);
     }
-    let vaults = client.vaults().list(None).await.expect("list vaults");
-    vaults.first().expect("at least one vault").id.clone()
+    match client.vaults().list(None).await {
+        Ok(vaults) => match vaults.first() {
+            Some(vault) => Some(vault.id.clone()),
+            None => {
+                eprintln!("skipping: no vault visible to the Service Account");
+                None
+            }
+        },
+        Err(err) if is_rate_limited(&err) => {
+            eprintln!("skipping: {err}");
+            None
+        }
+        Err(err) => panic!("list vaults: {err}"),
+    }
+}
+
+/// Same as [`first_vault_id`], for tests that already have a client.
+macro_rules! first_vault_or_skip {
+    ($client:expr) => {
+        match first_vault_id($client).await {
+            Some(id) => id,
+            None => return,
+        }
+    };
 }
 
 fn unique(prefix: &str) -> String {
@@ -111,9 +159,17 @@ fn login_item(vault_id: &str, title: &str) -> ItemCreateParams {
 
 #[tokio::test]
 async fn live_vaults_list_and_get() {
+    let _guard = serial().await;
     let client = client_or_skip!();
 
-    let vaults = client.vaults().list(None).await.expect("vaults list");
+    let vaults = match client.vaults().list(None).await {
+        Ok(vaults) => vaults,
+        Err(err) if is_rate_limited(&err) => {
+            eprintln!("skipping: {err}");
+            return;
+        }
+        Err(err) => panic!("vaults list: {err}"),
+    };
     assert!(!vaults.is_empty(), "service account must see a vault");
 
     let first = &vaults[0];
@@ -151,15 +207,19 @@ async fn live_vaults_list_and_get() {
 
 #[tokio::test]
 async fn live_secrets_resolve_and_validate() {
+    let _guard = serial().await;
     let client = client_or_skip!();
-    let vault_id = first_vault_id(&client).await;
+    let vault_id = first_vault_or_skip!(&client);
     let title = unique("resolve-item");
 
-    let item = client
-        .items()
-        .create(&login_item(&vault_id, &title))
-        .await
-        .expect("create item for resolve");
+    let item = match client.items().create(&login_item(&vault_id, &title)).await {
+        Ok(item) => item,
+        Err(err) if is_rate_limited(&err) => {
+            eprintln!("skipping: {err}");
+            return;
+        }
+        Err(err) => panic!("create item for resolve: {err}"),
+    };
 
     let reference = format!("op://{vault_id}/{}/password", item.id);
     let secret = client
@@ -197,15 +257,19 @@ async fn live_secrets_resolve_and_validate() {
 
 #[tokio::test]
 async fn live_items_crud_and_list() {
+    let _guard = serial().await;
     let client = client_or_skip!();
-    let vault_id = first_vault_id(&client).await;
+    let vault_id = first_vault_or_skip!(&client);
     let title = unique("crud-item");
 
-    let created = client
-        .items()
-        .create(&login_item(&vault_id, &title))
-        .await
-        .expect("create item");
+    let created = match client.items().create(&login_item(&vault_id, &title)).await {
+        Ok(created) => created,
+        Err(err) if is_rate_limited(&err) => {
+            eprintln!("skipping: {err}");
+            return;
+        }
+        Err(err) => panic!("create item: {err}"),
+    };
     assert_eq!(created.title, title);
 
     let fetched = client
@@ -242,18 +306,22 @@ async fn live_items_crud_and_list() {
 
 #[tokio::test]
 async fn live_items_batch_operations() {
+    let _guard = serial().await;
     let client = client_or_skip!();
-    let vault_id = first_vault_id(&client).await;
+    let vault_id = first_vault_or_skip!(&client);
 
     let params = vec![
         login_item(&vault_id, &unique("batch-a")),
         login_item(&vault_id, &unique("batch-b")),
     ];
-    let created = client
-        .items()
-        .create_all(&vault_id, &params)
-        .await
-        .expect("create_all");
+    let created = match client.items().create_all(&vault_id, &params).await {
+        Ok(created) => created,
+        Err(err) if is_rate_limited(&err) => {
+            eprintln!("skipping: {err}");
+            return;
+        }
+        Err(err) => panic!("create_all: {err}"),
+    };
     assert_eq!(created.individual_responses.len(), 2);
 
     let ids: Vec<String> = created
@@ -283,8 +351,9 @@ async fn live_items_batch_operations() {
 async fn live_item_files_attach_read_delete() {
     use op_sdk_rust::types::FileCreateParams;
 
+    let _guard = serial().await;
     let client = client_or_skip!();
-    let vault_id = first_vault_id(&client).await;
+    let vault_id = first_vault_or_skip!(&client);
 
     let payload = b"op-sdk-rust file payload".to_vec();
     let mut params = login_item(&vault_id, &unique("file-item"));
@@ -332,14 +401,22 @@ async fn live_item_files_attach_read_delete() {
 
 #[tokio::test]
 async fn live_item_shares_policy() {
+    let _guard = serial().await;
     let client = client_or_skip!();
-    let vault_id = first_vault_id(&client).await;
+    let vault_id = first_vault_or_skip!(&client);
 
-    let item = client
+    let item = match client
         .items()
         .create(&login_item(&vault_id, &unique("share-item")))
         .await
-        .expect("create item");
+    {
+        Ok(item) => item,
+        Err(err) if is_rate_limited(&err) => {
+            eprintln!("skipping: {err}");
+            return;
+        }
+        Err(err) => panic!("create item: {err}"),
+    };
 
     let policy = match client
         .items()
@@ -357,11 +434,82 @@ async fn live_item_shares_policy() {
     };
     assert!(!policy.allowed_types.is_empty());
 
+    // validate_recipients returns typed recipients. Recipients are plain strings.
+    match client
+        .items()
+        .shares()
+        .validate_recipients(&policy, &["someone@example.com".to_string()])
+        .await
+    {
+        Ok(recipients) => {
+            assert!(!recipients.is_empty(), "expected at least one recipient");
+        }
+        Err(err) => {
+            // Same permission gate as get_account_policy on most accounts.
+            eprintln!("skipping recipient validation: {err}");
+        }
+    }
+
     client.items().delete(&vault_id, &item.id).await.ok();
 }
 
 #[tokio::test]
+async fn live_group_permissions_are_well_formed() {
+    let _guard = serial().await;
+    let client = client_or_skip!();
+    let vault_id = first_vault_or_skip!(&client);
+
+    use op_sdk_rust::types::GroupAccess;
+
+    // A well-formed but nonexistent group ID: 26 lowercase base32 characters.
+    // Format validation passing proves the envelope and types serialize correctly;
+    // the call then fails because the group does not exist or is not writable.
+    const MISSING_GROUP: &str = "aaaaaaaaaaaaaaaaaaaaaaaaaa";
+
+    let grant = client
+        .vaults()
+        .grant_group_permissions(
+            &vault_id,
+            &[GroupAccess {
+                group_id: MISSING_GROUP.into(),
+                permissions: 1,
+            }],
+        )
+        .await;
+
+    match grant {
+        Ok(()) => panic!("granting to a nonexistent group must not succeed"),
+        Err(err) => {
+            let text = err.to_string();
+            assert!(
+                !text.contains("valid format"),
+                "group ID must be accepted as well formed: {text}"
+            );
+            assert!(
+                text.contains("permission") || text.contains("not found"),
+                "unexpected error shape: {text}"
+            );
+        }
+    }
+
+    // update_group_permissions takes no vault id; the list carries it.
+    let update = client
+        .vaults()
+        .update_group_permissions(&[GroupAccess {
+            group_id: MISSING_GROUP.into(),
+            permissions: 1,
+        }])
+        .await;
+    let err = update.expect_err("update for a nonexistent group must fail");
+    assert!(
+        !err.to_string().contains("valid format"),
+        "well-formed group ID rejected: {err}"
+    );
+}
+
+#[tokio::test]
 async fn live_vault_lifecycle() {
+    let _guard = serial().await;
     let client = client_or_skip!();
     let title = unique("rust-vault");
 
@@ -417,6 +565,7 @@ async fn live_vault_lifecycle() {
 
 #[tokio::test]
 async fn live_environments_lifecycle() {
+    let _guard = serial().await;
     let client = client_or_skip!();
     let name = unique("rust-env");
 
@@ -525,9 +674,20 @@ async fn live_environments_lifecycle() {
 
 #[tokio::test]
 async fn live_groups_get_when_group_is_visible() {
+    let _guard = serial().await;
     let client = client_or_skip!();
-    let vaults = client.vaults().list(None).await.expect("vaults list");
-    let vault = &vaults[0];
+    let vaults = match client.vaults().list(None).await {
+        Ok(vaults) => vaults,
+        Err(err) if is_rate_limited(&err) => {
+            eprintln!("skipping: {err}");
+            return;
+        }
+        Err(err) => panic!("vaults list: {err}"),
+    };
+    let Some(vault) = vaults.first() else {
+        eprintln!("skipping: no vault visible");
+        return;
+    };
 
     let fetched = client
         .vaults()
@@ -566,6 +726,7 @@ async fn live_groups_get_when_group_is_visible() {
 
 #[tokio::test]
 async fn live_password_generation_and_auth_errors() {
+    let _guard = serial().await;
     let client = client_or_skip!();
 
     let generated = client

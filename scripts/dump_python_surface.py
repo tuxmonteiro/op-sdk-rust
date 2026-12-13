@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Dump the public operation surface of the vendored 1Password Python SDK.
+"""Dump the public operation surface of the installed 1Password Python SDK.
 
 Emits a JSON manifest consumed by `tests/parity` and by the fixture generator.
 No network or account access: it only reads module source statically.
@@ -11,12 +11,23 @@ Usage:
 from __future__ import annotations
 
 import ast
+import importlib.metadata
 import json
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SDK_SRC = ROOT / "python" / "onepassword-sdk-python" / "src" / "onepassword"
+
+
+def sdk_package_dir() -> Path:
+    """Locate the installed `onepassword` package directory."""
+    import onepassword
+
+    return Path(onepassword.__file__).resolve().parent
+
+
+SDK_SRC = sdk_package_dir()
+SDK_DISTRIBUTION = "onepassword-sdk"
 
 # Sub-clients exposed from Client (client.py) and the modules defining them.
 MODULES = [
@@ -117,14 +128,10 @@ def main() -> int:
 
 
 def read_version() -> str:
-    version_file = ROOT / "python" / "onepassword-sdk-python" / "version.py"
-    tree = ast.parse(version_file.read_text(encoding="utf-8"))
-    for node in tree.body:
-        if isinstance(node, ast.Assign):
-            for target in node.targets:
-                if isinstance(target, ast.Name) and target.id == "SDK_VERSION":
-                    return node.value.value  # type: ignore[return-value]
-    return "unknown"
+    try:
+        return importlib.metadata.version(SDK_DISTRIBUTION)
+    except importlib.metadata.PackageNotFoundError:
+        return "unknown"
 
 
 if __name__ == "__main__":

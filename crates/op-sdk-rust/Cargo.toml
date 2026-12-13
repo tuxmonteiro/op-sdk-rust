@@ -8,8 +8,8 @@ license.workspace = true
 repository.workspace = true
 
 [dependencies]
-op-shared = { path = "../op-shared" }
-python-bridge = { path = "../python-bridge" }
+op-shared = { version = "0.1.0", path = "../op-shared" }
+python-bridge = { version = "0.1.0", path = "../python-bridge" }
 serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true

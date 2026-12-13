@@ -20,7 +20,9 @@ mod error;
 mod operation;
 mod thread;
 
-pub use config::{BridgeConfig, SDK_SRC_DIR_ENV_VAR};
+pub use config::{
+    BridgeConfig, SDK_DISTRIBUTION, SDK_SRC_DIR_ENV_VAR, SDK_VERSION, SDK_VERSION_CHECK_ENV_VAR,
+};
 pub use error::BridgeError;
 pub use operation::{Operation, OperationResult};
 pub use thread::{Auth, Bridge};

@@ -8,7 +8,7 @@ license.workspace = true
 repository.workspace = true
 
 [dependencies]
-op-shared = { path = "../op-shared" }
+op-shared = { version = "0.1.0", path = "../op-shared" }
 pyo3.workspace = true
 serde.workspace = true
 serde_json.workspace = true

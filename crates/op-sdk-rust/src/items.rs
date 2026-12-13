@@ -294,22 +294,25 @@ impl ItemsShares<'_> {
 
     /// Validate share recipients against a policy.
     ///
+    /// Recipients are plain addresses or domains (for example `someone@example.com`),
+    /// matching the Python SDK's `List[str]` parameter.
+    ///
     /// # Errors
     ///
     /// Returns an error when the core rejects the request.
     pub async fn validate_recipients(
         &self,
         policy: &ItemShareAccountPolicy,
-        recipients: &[ValidRecipient],
-    ) -> Result<serde_json::Value> {
+        recipients: &[String],
+    ) -> Result<Vec<ValidRecipient>> {
         let policy = serde_json::to_value(policy).map_err(Error::Json)?;
-        let recipients = serde_json::to_value(recipients).map_err(Error::Json)?;
-        crate::invoke(
+        let value = crate::invoke(
             self.bridge,
             "ItemsSharesValidateRecipients",
             json!({ "policy": policy, "recipients": recipients }),
         )
-        .await
+        .await?;
+        serde_json::from_value(value).map_err(Error::Json)
     }
 
     /// Create a share link for an item.
@@ -322,15 +325,16 @@ impl ItemsShares<'_> {
         item: &Item,
         policy: &ItemShareAccountPolicy,
         params: &ItemShareParams,
-    ) -> Result<serde_json::Value> {
+    ) -> Result<String> {
         let item = serde_json::to_value(item).map_err(Error::Json)?;
         let policy = serde_json::to_value(policy).map_err(Error::Json)?;
         let params = serde_json::to_value(params).map_err(Error::Json)?;
-        crate::invoke(
+        let value = crate::invoke(
             self.bridge,
             "ItemsSharesCreate",
             json!({ "item": item, "policy": policy, "params": params }),
         )
-        .await
+        .await?;
+        serde_json::from_value(value).map_err(Error::Json)
     }
 }
