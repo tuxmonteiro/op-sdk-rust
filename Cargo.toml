@@ -3,7 +3,7 @@ resolver = "2"
 members = ["crates/op-sdk-rust-shared", "crates/op-sdk-rust-bridge", "crates/op-sdk-rust"]
 
 [workspace.package]
-version = "1.0.1"
+version = "1.0.2"
 edition = "2021"
 rust-version = "1.100.1"
 license = "MIT"
