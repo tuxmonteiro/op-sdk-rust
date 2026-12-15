@@ -9,8 +9,8 @@ repository.workspace = true
 readme = "../../README.md"
 
 [dependencies]
-op-sdk-rust-shared = { version = "1.0.1", path = "../op-sdk-rust-shared" }
-op-sdk-rust-bridge = { version = "1.0.1", path = "../op-sdk-rust-bridge" }
+op-sdk-rust-shared = { version = "1.0.3", path = "../op-sdk-rust-shared" }
+op-sdk-rust-bridge = { version = "1.0.3", path = "../op-sdk-rust-bridge" }
 async-trait.workspace = true
 serde.workspace = true
 serde_json.workspace = true
