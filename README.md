@@ -141,18 +141,18 @@ cannot resolve `op-sdk-rust-shared` from crates.io until it is published. Check 
 
 ### Automated release
 
-`.github/workflows/ci.yml` runs on every push and pull request:
+`.github/workflows/ci.yml` runs on every push, pull request, and `v*` tag:
 
 | Job | Runs |
 |-----|------|
-| `quality` | fmt, clippy, workspace tests, example tests, codegen-drift check |
-| `arm64` | clippy and tests on a native aarch64 runner |
+| `test` (x86_64) | fmt, clippy, workspace tests, example tests, codegen-drift check, on `ubuntu-latest` |
+| `test` (arm64) | clippy and tests on `ubuntu-24.04-arm` |
 | `security` | `cargo audit` for vulnerabilities, `cargo deny check` for policy |
 | `live` | live-account tests, main branch only, skipped without a token |
 | `publish` | on a `v*` tag, publishes the crates in dependency order |
 
-Every job runs on Linux with Rust 1.100.1: `ubuntu-latest` (x86_64) for most, and
-`ubuntu-24.04-arm` for the arm64 job. Nothing here targets macOS or Windows.
+Every job runs on Linux with Rust 1.100.1, using the `tuxmonteiro/rust-toolchain` and
+`tuxmonteiro/rust-cache` actions. Nothing here targets macOS or Windows.
 
 ## Architectures
 
