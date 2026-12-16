@@ -13,3 +13,5 @@ AGENTS.md
 .claude/**
 PLAN.md
 SPEC.md
+.worktrees/
+.worktrees/**
