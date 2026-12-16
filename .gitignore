@@ -8,3 +8,8 @@ __pycache__/
 /example/.env
 .codegraph/
 .codegraph/**
+AGENTS.md
+.claude/
+.claude/**
+PLAN.md
+SPEC.md
